@@ -4,13 +4,13 @@
 
 \definecolor{ink}{RGB}{25,63,94}
 \hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
-  pdftitle={A lower bound for adaptive group testing beyond the counting threshold},
+  pdftitle={Individual testing below 2.984575d in adaptive group testing},
   pdfauthor={Peiwei Wu and Qian Peng}}
 \urlstyle{same}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small Peiwei Wu and Qian Peng}
-\fancyhead[R]{\small Adaptive group testing beyond the counting threshold}
+\fancyhead[R]{\small Individual testing in adaptive group testing}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \raggedbottom
@@ -18,18 +18,21 @@
 \setlist[enumerate]{leftmargin=*,itemsep=4pt,topsep=5pt}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\cF}{\mathcal F}
 \newcommand{\cH}{\mathcal H}
 \newcommand{\dep}{\operatorname{depth}}
-\newcommand{\dist}{\operatorname{dist}}
-\newcommand{\blk}[1]{\mathrm{#1}}
-\newcommand{\aux}{\Phi_{\mathrm{aux}}}
-\newcommand{\eps}{\epsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\eps}{\varepsilon}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
 \newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
 
-\title{A lower bound for adaptive group testing\\beyond the counting threshold}
+\title{Individual testing below \(2.984575d\) in adaptive group testing}
 \author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
 \date{December 12, 2026}
 
@@ -37,1335 +40,2665 @@
 \maketitle
 
 \begin{abstract}
-How many noiseless adaptive tests are needed in the worst case to identify
-exactly \(d\) defective items among \(d+g\) items? For \(1\le g\le 2d\)
-we prove a lower bound of
-\(\min\{d+g-1,\,2d+0.43g-576\log_2(24g)-209\}\).
-Consequently individual testing is minimax for every fixed upper bound
-on the ratio \((d+g)/d\) strictly below \(157/57\), once \(d\) is sufficiently
-large. We count candidates of the prescribed size at each node. This
-allows us to contract an isolated positive pair inside the tree, while a
-finite family of rational inequalities accounts for intersecting positive
-pools. We also prove the sharp cutoff \(3d\) for every \(d\) in two classes
-of procedures. One permits arbitrary interleaving of searches in disjoint
-positive pools. The other permits overlaps on at most five active labels.
+Suppose that exactly \(d\) of \(n\) items are defective and that a test
+reports whether its pool contains a defective. We prove that every
+adaptive procedure needs \(n-1\) tests in the worst case for
+\(d<n\le cd\), for each fixed \(c<2.984575189282555\ldots\) and all
+sufficiently large \(d\). At \(n=3d\) we obtain a lower bound of
+\(2.989366d-O(\sqrt{d\log d})\). The proof assigns weights to paths of
+positive pairs and to the triples they meet. When a pair is contracted,
+we choose a new distribution for the surviving label and compensate
+for the change in cardinality across untouched components. A second
+count at the mode gives individual optimality up to \(2.85d\) for
+\(d\ge480\) and up to \(2.95d\) for \(d\ge6{,}500\). Throughout the full
+conjectured range \(d<n\le3d\), we prove that every adaptive protocol of
+width at most \(w\) needs at least \(n-O(n^{2/3}w^{1/3})\) tests,
+ruling out linear savings from any sublinear-width procedure. We also
+determine sharp limits of three local inequalities used in these
+arguments.
 \end{abstract}
 
-\section{Individual testing and the counting threshold}\label{sec:intro}
+\section{Introduction and main results}\label{sec:intro}
 
-A defective set \(D\) is a \(d\)-subset of \([n]=\{1,\ldots,n\}\).
-A test of \(S\subseteq[n]\) returns one if \(S\cap D\ne\varnothing\)
-and zero otherwise. The tester knows \(d\) and may choose each test in
-light of all earlier answers. Write \(M(d,n)\) for the minimum, over
-decision trees identifying \(D\), of the maximum number of tests on a
-path. We put \(M(0,n)=M(n,n)=0\) and \(g=n-d\). Throughout, \(\log\)
-has base two and \(\ln\) has base \(e\).
+A tester knows the size \(d\) of an unknown set \(D\subseteq[n]\).
+A query \(A\subseteq[n]\) returns \(\ind_{\{A\cap D\ne\varnothing\}}\).
+The tester may choose each query in light of all previous answers.
+Write \(M(d,n)\) for the minimum height of a binary decision tree
+identifying \(D\), with \(M(0,n)=M(n,n)=0\). Call the members of \(D\)
+defective and the other \(g=n-d\) labels good. We use binary logarithms
+\(\log\), natural logarithms \(\ln\), and \(x_+=\max(x,0)\).
 
-Testing any \(n-1\) labels individually determines the last one by the
-count. When can a pool save even one test? At \(n=3d\), a negative first
-test of two labels leaves only \(n-2\) labels and permits a saving.
-A positive answer leaves open whether one or both labels are defective.
-The cost of this ambiguity, especially after several positive answers
-overlap, is central to the lower bound.
+Testing \(n-1\) labels individually determines the last bit. Can a
+pool save even one test? A negative test of two labels can do so at
+once. A positive test leaves open whether one or both labels are
+defective. An algorithm can try to resolve several such ambiguities
+at once by mixing old and fresh labels. The Hu--Hwang--Wang
+conjecture~\cite{HHW} asserts that even with this freedom
+\(M(d,n)=n-1\) whenever \(d<n\le3d\).
 
-\begin{theorem}[Unrestricted testing]\label{thm:main}
-For \(d\ge1\) and \(1\le g\le2d\),
+\subsection{Main results}
+
+For \(0<p<1/2\) define
+\[
+\begin{gathered}
+ r=1-p,\qquad a=-\log p,\qquad b=-\log r,\qquad
+ U=a-1,\qquad \alpha=a-2,\\
+ k=\frac{1-b}{U},\qquad \beta=1-k,\qquad c(p)=1+\frac1k,\qquad
+ \omega=-\log\bigl(2(1-r^3)\bigr).
+\end{gathered}
+\]
+We usually suppress \(p\). Subscripts \(0,*\) on these functions
+denote evaluation at \(p_0,p_*\), respectively.
+Define \(p_0\) by
+\begin{equation}\label{eq:root}
+ 2\bigl(1-(1-p_0)^3\bigr)=1-p_0/4
+ \quad\Longleftrightarrow\quad
+ 8p_0^3-24p_0^2+25p_0-4=0 .
+\end{equation}
+The two sides of the first equality cross exactly once on \((0,1/2)\),
+by strict monotonicity in opposite directions and the endpoint signs.
+Writing \(c_0=c(p_0)=1+(-\log p_0-1)/(1+\log(1-p_0))\), we have
+\[
+\begin{aligned}
+ 0.193689884302055089&<p_0<0.193689884302055090,\\
+ 2.984575189282555&<c_0<2.984575189282556,\\
+ 2.989366031730137&<a_0+2b_0<2.989366031730138 .
+\end{aligned}
+\]
+
+\begin{theorem}[Asymptotic range and boundary bound]\label{thm:main}
+For \(1\le g\le2d\) and real \(K\ge1000\), put
+\[
+ E_0(g)=(12000+7K)\log(2g+2)+\frac{g}{3K}.
+\]
+Then
 \begin{equation}\label{eq:main}
  M(d,d+g)\ge
- \min\left\{d+g-1,\ 2d+\frac{43}{100}g-576\log_2(24g)-209\right\}.
+ \min\{d+g-1,\ \min(2d+\beta_0 g,\ a_0d+b_0g)-E_0(g)\}.
 \end{equation}
-For every fixed \(1<c<157/57=2.75438596\ldots\), we have \(M(d,n)=n-1\)
-whenever \(d<n\le cd\) and \(d\) is sufficiently large.
-\end{theorem}
-
-The following sufficient thresholds follow directly from \eqref{eq:main}.
-\begin{center}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Upper bound \(c\) on \(n/d\) & \(2.75\) & \(2.754\) & \(2.7543\)\\
-Sufficient lower bound on \(d\) & \(7\,000\,000\) & \(90\,000\,000\) & \(420\,000\,000\)\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-We also consider two restrictions on the way a tree may use its positive
-answers. A \emph{disjoint splitting procedure} tests free labels or
-splits one of its disjoint positive pools at a time. It may switch between
-pools at will. The \emph{active width} of a pruned tree measures how many
-labels occur in the union of its unresolved positive clauses after the
-reductions in Section~\ref{sec:width}.
-
-\begin{theorem}[Two structural restrictions]\label{thm:cutoff}
-Let \(\mathcal C\) be either the disjoint splitting procedures of
-Section~\ref{sec:disjoint} or the trees of active width at most five of
-Section~\ref{sec:width}. For every \(d\ge1\) the minimum worst-case depth
-in \(\mathcal C\) is
+For each fixed \(1<c<c_0\), all sufficiently large \(d\) satisfy
+\(M(d,n)=n-1\) throughout \(d<n\le cd\). Moreover,
 \[
- M_{\mathcal C}(d,n)=
- \begin{cases}
- n-1 & d<n\le3d,\\
- 3d-1 & n=3d+1,\\
- 3d & n=3d+2\ \text{or}\ 3d+3 .
- \end{cases}
+ M(d,3d)\ge (a_0+2b_0)d-O\bigl(\sqrt{d\log(2d)}\bigr).
 \]
 \end{theorem}
 
-Thus any tree saving a test for \(d<n\le3d\) must depart from disjoint
-splitting and must have active width at least six. These two events
-may occur at different nodes. The general Hu--Hwang--Wang conjecture
-at \(n=3d\) remains open. At this boundary \eqref{eq:main} gives
-\(2.86d-O(\log d)\), leaving a linear gap to \(3d-1\).
-
-\subsection*{Earlier bounds}
-
-Hu, Hwang and Wang~\cite{HHW} cite F.~K.~Hwang's paper in
-\emph{Tamkang J. Math.} \textbf{2} (1971), 39--44, for individual optimality when
-\(n\le2d+1\). They obtained the \(5/2\) bound \(2n\le5d+1\),
-conjectured optimality throughout \(d<n\le3d\), and proved a strict
-saving for \(n>3d\). For general background see Du and Hwang~\cite{DH}.
-As recounted by Leu~\cite[p.~562]{Leu}, Du and Hwang proved the bound
-\(n\le\lfloor21d/8\rfloor\) for every \(d\), and Leu, Lin and Weng
-proved \(n\le\lfloor43d/16\rfloor\) for \(d\ge193\).
-Riccio and Colbourn~\cite[Theorem~2.7]{RC} obtained every fixed ratio
-below \(\log_{3/2}3=2.709511\ldots\) for sufficiently large \(d\).
-
-For the restriction to tests of size at most two, Fischer, Klasner and
-Wegener~\cite{FKW} established the conjectured cutoff. The restrictions
-in Theorem~\ref{thm:cutoff} govern the positive pools that remain
-unresolved between tests. In particular a disjoint splitting procedure
-may start with a pool of any size. For unrestricted trees,
-H.~C.~Jung~\cite{Jung} established \(M(7,21)=20\) and \(M(8,24)=23\).
-These values also appear in the finite calculations of
-Yolanda101~\cite[Section~7]{Kraft}.
-
-The closest asymptotic comparison is the weighted Kraft inequality of
-Yolanda101~\cite[Theorem~1]{Kraft}, which gives the limiting ratio
-\(c_*\approx2.726414087135\). We use the product reference law,
-guarded private labels and relative-entropy inequality of that paper,
-as well as its isolated-pair simulation. Our argument keeps the full
-family on the prescribed cardinality layer at every step. This lets us
-apply the simulation inside the local estimate, where a nearly balanced
-test of two free labels would otherwise be expensive. We combine a
-negative baseline per label with credits for twenty types of blocks of
-intersecting clauses. For large pools we partition by exact answers on
-parts of the query. The disjoint-pool adversary and the finite argument
-for active width five are independent of this estimate.
-
-\subsection*{How far counting alone goes}
-
-Hu, Hwang and Wang (1981)~\cite[Section~3, Lemmas~3 and~4]{HHW}
-used the cost of a positive pair to transfer lower bounds at fixed
-\(g\). If a tree saves a test over individual testing, their Lemma~4
-charges two tests for each of \(q=d-k\) defectives. In our notation,
-for \(g\ge1\) and \(0\le k<d\),
+The next estimate has a smaller error for moderate \(d\). Let \(p_*\)
+be the unique solution in \((0,1/2)\) of
 \[
- M(d,d+g)\ge\min\{d+g-1,\ 2(d-k)+M(k,k+g)\}.
+ 4\bigl(1-(1-p_*)^3\bigr)=1+2^{-p_* /(2-p_*)},
+ \qquad p_7=2^{-7/3}.
 \]
-The counting argument in~\cite{HHW,RC} bounds \(M(k,k+g)\) below by
-the logarithm of the number of candidates. Before rounding and taking
-the minimum with \(n-1\), the resulting bound is
+Again the two sides cross by strict monotonicity. The relevant bounds are
 \[
- 2q+\log\binom{n-q}{d-q}
- =2d+\log a_k,\qquad a_k=\binom{g+k}{k}4^{-k}.
+\begin{aligned}
+ 0.196777320036737985&<p_*<0.196777320036737986,\\
+ 2.967275045612&<c_*=c(p_*)<2.967275045613 .
+\end{aligned}
 \]
-Since \(a_{k+1}/a_k=(g+k+1)/(4(k+1))\), one mode is
-\(k_0=\lfloor g/3\rfloor\). The sum over \(k\ge0\) is
-\((4/3)^{g+1}\). Conversely, \(a_{k_0}/(4/3)^g\) is a mode probability
-for a binomial variable with parameters \(g+k_0\) and \(1/4\).
-It is at least \(1/(4\sqrt{g+k_0})\) by the elementary estimate in
-Section~\ref{sec:transfer}. Thus the best linear coefficient of \(g\)
-in this calculation is \(\log(4/3)\). A coefficient \(\beta\) in
-\(2d+\beta g-O(\log g)\) yields the limiting ratio
-\(1+1/(1-\beta)\) on comparison with \(d+g-1\).
-For \(\beta=\log(4/3)\) this is \(\log_{3/2}3\).
-Our gain comes from increasing \(\beta\) to \(43/100\).
-
-\section{The cost of an isolated positive pair}\label{sec:pair}
-
-View an item as a bit, with a one denoting a defective. A positive
-answer imposes a \emph{clause} requiring a one in the tested set.
-A negative answer deletes the tested labels from the ground set and
-from every clause. Fixing a one removes its label and all satisfied
-clauses and reduces the defective count by one. One may discard
-duplicate clauses and supersets of other clauses. The remaining family
-consists of all sets of the required size meeting every clause.
-
-Write \(\dep(\cF)\) for the minimum worst-case depth on a nonempty
-family \(\cF\). Restricting to a subfamily and giving the new constraints
-to the tester can only decrease this depth. Fixed bits can be suppressed
-in the tree by answering tests containing a fixed one for free and
-erasing fixed zeros from the other tests.
-
-For a positive pair alone, Hu, Hwang and Wang
-(1981)~\cite[Section~3, Lemma~3]{HHW} proved the lower bound by
-relabelling the pair at first contact and considering sibling leaves
-at maximum depth. Leu (2008)~\cite[Lemma~2.8]{Leu} gives the equality.
-Yolanda101 (2026)~\cite[Section~6, Lemma~3]{Kraft} extended the
-identity to arbitrary positive clauses outside the pair. We give
-this argument since we need it after a sequence of arbitrary tests.
-
-\begin{lemma}[Isolated pair]\label{lem:pair}
-Suppose \(\cF\) is nonempty, at least one label is good, and a positive
-pair \(\{u,v\}\) is disjoint from every other positive clause. Delete
-\(u\), lower the required number of defectives by one and drop the pair
-clause. For the resulting family \(\cF'\),
+For the rest of the paper let
 \[
- \dep(\cF)=1+\dep(\cF').
+ v=\frac{p}{2-p},\qquad \delta(p)=-\log(1-p/2),\qquad
+ B(t)=1-\log(1+2^{-t}).
 \]
-\end{lemma}
+For \(K>0\) set \(t_K=-K\log(1-v+v2^{-1/K})\) and \(w_K=B(t_K)\).
 
-\begin{proof}
-Test \(u\). If it is defective, the remaining problem is \(\cF'\).
-Otherwise \(v\) is defective and the exterior problem is the restriction
-of \(\cF'\) obtained by fixing its spare label good. This proves the upper
-bound.
-
-For the converse, take a tree of depth \(h\) on \(\cF\) with constant
-tests pruned. In a simulation on \(\cF'\), leave the identity of the
-spare label unspecified. Follow tests disjoint from the pair until a
-test meets it. Declare a tested member of the pair defective and give
-the positive answer without a test. Assign the other member to the
-spare label and skip all later tests containing the declared defective.
-Every reduced input now extends to an original input consistent with
-all the earlier answers on its path. The output on this path determines
-the reduced input.
-
-It remains to bound a path on which the pair is never tested. Both
-members must be defective at its leaf, since otherwise exchanging
-them preserves the entire transcript. Such a leaf cannot be the root.
-Moving one of its two defectives to an exterior good label would give
-a second admissible input. If the leaf had depth \(h\), its sibling
-would also be an untouched leaf. Their exterior defective sets
-\(E_1,E_2\) are distinct and have the same size. Choose
-\(w\in E_2\setminus E_1\). The input with exterior set \(E_1\cup\{w\}\)
-and just one defective in the pair satisfies all common positive
-constraints by monotonicity and avoids every common negative test.
-It reaches the same parent, which has only two singleton leaves.
-This contradiction bounds every untouched path by \(h-1\). Either
-designation of the spare works on such a path, so the simulated tree
-has depth at most \(h-1\).
-\end{proof}
-
-Suppose \(0<d<n\). If the first test in an unrestricted tree has
-size at least two, its positive side contains the nonempty subfamily
-in which a specified pair in the test is positive. By
-Lemma~\ref{lem:pair}, the cost on this side, including the first test,
-is at least \(2+M(d-1,n-1)\). Keeping the spare label allows for the
-possibility that both members are defective when \(d\ge2\).
-
-\section{Counting on the exact layer}\label{sec:potential}
-
-Put
+\begin{theorem}[Finite thresholds by counting at the mode]\label{thm:finite}
+Let \(K\ge2\) be real, \(p_*\le p\le p_7\) and \(1\le g\le2d\). Put
 \[
- p=\frac{59}{200},\qquad r=1-p=\frac{141}{200},\qquad
- K=1152,\qquad B=K-1=1151.
+ E_{\fin}(g)=4+(K+1)\bigl(2+\tfrac12\log(2g)\bigr)
+               +\frac{2g}{3}(\omega-w_K)_+ .
 \]
-On \(m\) remaining labels let \(\cH\) be the conjunction of the positive
-clauses. If \(b\) defectives are required, the \emph{exact layer} is
-\(\cF=\{w\in\{0,1\}^m: |w|=b,\ w\models\cH\}\). Let \(N=|\cF|>0\).
-We use two distributions. Candidates are counted uniformly in \(\cF\).
-The reference law \(Q\) is the Bernoulli\((p)\) product law conditioned
-only on \(\cH\). Thus every word in \(\cF\) has the same reference mass
-\(a=p^b r^{m-b}/\Pr_p(\cH)\). For a weight \(W\) assigned to a
-decomposition of the clauses in Section~\ref{sec:blocks}, put
-\begin{equation}\label{eq:phi}
- \Phi=K\log N+B\log a+W.
+Then
+\begin{equation}\label{eq:finite}
+ M(d,d+g)\ge
+ \min\{d+g-1,\ \min(2d+\beta g,\ ad+bg)-E_{\fin}(g)\}.
 \end{equation}
-Equivalently the counting term is \(\log N+B\log Q(\cF)\).
-This form shows the price of using a reference law on all cardinalities.
-At a binomial mode the price is only logarithmic in \(m\).
+\end{theorem}
 
-\subsection*{A local inequality}
+Finally, define the \emph{width} \(w\ge1\) of an adaptive testing tree
+as an upper bound, at every query node, on the number of previously
+touched labels whose bits are not yet determined by the transcript and
+the known total \(d\), plus the number of newly touched labels in that
+query.
 
-For a test let \(x\) be the fraction of actual candidates giving answer
-zero and \(q\) its probability under \(Q\). Condition both laws on the
-answer. After deleting bits fixed by that answer and the clauses, each
-remaining word has a unique extension. The new reference masses on
-the two sides are \(a/q\) and \(a/(1-q)\), respectively. This deletion
-rule only fixes bits forced without the cardinality constraint.
-Let \(L_i=W-W_i\) be the weight loss on side \(i\). With
+\begin{theorem}[Sublinear-width protocols up to \(3d\)]\label{thm:width}
+For every \(1\le d<n\le3d\) and every adaptive testing tree of width at
+most \(w\), the worst-case height is at least
 \[
- H(x)=-x\log x-(1-x)\log(1-x),\qquad
- D_2(x\Vert q)=x\log\frac{x}{q}+(1-x)\log\frac{1-x}{1-q},
+ n-O\bigl(n^{2/3}w^{1/3}\bigr).
 \]
-substitution of the two counts \(xN,(1-x)N\) gives
-\[
- x\Phi_0+(1-x)\Phi_1-\Phi
- =-H(x)+B D_2(x\Vert q)-xL_0-(1-x)L_1 .
-\]
-Terms of zero frequency are omitted, with the usual limiting
-conventions for entropy. Each nonempty side has positive reference
-probability. Some nonempty child therefore has potential at least
-\(\Phi-1\) if
-\begin{equation}\label{eq:local}
- xL_0+(1-x)L_1\le 1-H(x)+B D_2(x\Vert q)
- \qquad(0\le x\le1).
-\end{equation}
-We can also replace \(L_i\) here by \(L_i+C_i\) if the construction
-continues on side \(i\) with a guaranteed final potential of at least
-\(\Phi_i-C_i\). The same weighted average then bounds the best final
-part. This observation lets us refine an answer for the purpose of a
-lower bound while charging just one test.
+In particular, no protocol of width \(o(n)\) achieves a linear saving
+over individual testing at any fixed ratio up to three.
+\end{theorem}
 
-\subsection*{A rational sufficient condition}
-
-Let \(A=288539/100000<2/\ln 2\), as verified in
-Section~\ref{sec:transfer}. The second derivative of \(D_2(x\Vert q)\)
-in \(x\) is \(1/(x(1-x)\ln 2)\ge4/\ln 2\). The value and first
-derivative vanish at \(x=q\), so \(D_2(x\Vert q)\ge A(x-q)^2\).
-Writing \(z=2x-1\) and integrating the geometric series for
-\(1/(1-z^2)\) twice gives
-\[
- 1-H(x)=\frac1{\ln 2}\sum_{i\ge1}\frac{z^{2i}}{2i(2i-1)}
- \ \ge\ A(x-\tfrac12)^2+V(x),\qquad
- V(x)=\frac A2\sum_{i=2}^{24}\frac{z^{2i}}{2i(2i-1)} .
-\]
-The endpoint inequalities follow by limits. The degree-\(48\)
-polynomial \(V\) is convex. For a tangent at \(t\in[0,1]\) put
-\[
- v=V(t),\qquad s=V'(t),\qquad
- a_*=\tfrac12+\frac{L_0-L_1-s}{2A}.
-\]
-Use \(V(x)\ge v+s(x-t)\) and complete the square in \(x\). The remaining
-quadratic terms are \(A(x-a_*)^2+AB(x-q)^2\), whose minimum over the
-real line is \(AB(a_*-q)^2/K\). Hence, for \(q\in[l,u]\), the right
-side of \eqref{eq:local} minus the left side is bounded below by
-\begin{equation}\label{eq:margin}
- v+s(\tfrac12-t)-\frac{L_0+L_1}{2}
- -A(a_*-\tfrac12)^2+\frac{AB}{K}\dist(a_*,[l,u])^2 .
-\end{equation}
-Here \(\dist\) is distance to the interval. This is the rational
-expression evaluated by \texttt{margin}. It projects
-\(1/2+(L_0-L_1)/(2A)\) onto \([l,u]\), rounds to the nearest multiple
-of \(10^{-4}\) with ties to even, then clips to \([0.04,0.96]\) to
-choose \(t\). Any tangent is valid. When \(u\le1/2\) the two quadratic
-terms alone also suffice if
-\(\max(L_0,L_1)\le (AB/K)(1/2-u)^2\).
-
-\section{Intersecting clauses and small tests}\label{sec:blocks}
-
-Consider a positive triple on labels \(0,1,2\) and a free label \(3\).
-Testing \(\{0,3\}\) leaves a positive pair on \(\{1,2\}\) on a negative
-answer. A positive answer leaves the intersecting clauses
-\(\{0,1,2\},\{0,3\}\). The later cost of the two outcomes depends on
-which labels are shared. We record this information locally, allowing
-arbitrary additional clauses on designated labels.
-
-\subsection*{The blocks}
-
-Partition the labels into blocks from Table~\ref{tab:blocks}. Each
-block carries the listed local clauses. A \emph{guard} is a vertex
-allowed to occur also in exterior clauses. All vertices of every exterior
-clause must be guards. The remaining vertices are private to their
-blocks. Exterior clauses may include singletons. They can connect
-guards from different blocks, and the guards need not be independent.
+Each row of Tables~\ref{tab:main} and~\ref{tab:fin} gives
+\(M(d,n)=n-1\) for every \(d\ge d_{\min}\) and every \(d<n\le cd\).
+These are sufficient thresholds. Their proofs use
+\eqref{eq:threshold0} and \eqref{eq:thresholdfin}, respectively.
 
 \begin{table}[htbp]
 \centering
-\caption{Local clauses and credits. A string denotes a set of vertices.
-The vertices run from \(0\) to the largest digit in the row, with one
-vertex \(0\) for each of \(\blk X,\blk F\). A dash denotes the empty
-list. The block names are case sensitive.}\label{tab:blocks}
+\caption{Guarantees from Theorem~\ref{thm:main} at \(p_0\).}\label{tab:main}
 \smallskip
-\begin{tabular}{@{}ccl r@{\qquad}ccl r@{}}
+\begin{tabular}{@{}rrr@{}}
 \toprule
-Type & Guards & Clauses & \(10^8w_Z\) & Type & Guards & Clauses & \(10^8w_Z\)\\
+\(c\) & \(d_{\min}\) & \(K\)\\
 \midrule
-\(\blk X\) & 0 & -- & 0          & \(\blk H\) & 03 & 01, 12, 23 & 3239122\\
-\(\blk F\) & -- & -- & 5769773   & \(\blk K\) & 0 & 012, 13 & 2644160\\
-\(\blk P\) & -- & 01 & 10080940  & \(\blk L\) & 0 & 01, 123 & 4753597\\
-\(\blk T\) & -- & 012 & 10159782 & \(\blk M\) & 0 & 01, 12, 23 & 9507388\\
-\(\blk A\) & 0 & 01 & 3646391   & \(\blk U\) & -- & 01, 12, 23 & 15273679\\
-\(\blk B\) & 0 & 01, 12 & 6986618 & \(\blk V\) & -- & 012, 03, 14 & 10570604\\
-\(\blk J\) & 0 & 012 & 1277705 & \(\blk a\) & -- & 012, 03, 14, 25 & 9757118\\
-\(\blk R\) & -- & 01, 12 & 8592968 & \(\blk e\) & 0 & 012, 13, 24 & 11493405\\
-\(\blk S\) & -- & 012, 03 & 8366557 & \(\blk i\) & 0 & 01, 123, 24 & 5359461\\
-\(\blk G\) & 02 & 01, 12 & 2431617 & \(\blk j\) & 0 & 01, 12, 23, 34 & 11241237\\
+\(2.967275\) & \(7\times10^7\) & \(1\,000\)\\
+\(2.97\) & \(8.5\times10^7\) & \(1\,000\)\\
+\(2.975\) & \(1.4\times10^8\) & \(1\,000\)\\
+\(2.98\) & \(3.6\times10^8\) & \(1\,050\)\\
+\(2.982\) & \(8.5\times10^8\) & \(1\,600\)\\
+\(2.983\) & \(1.9\times10^9\) & \(2\,300\)\\
+\(2.984\) & \(1.1\times10^{10}\) & \(5\,400\)\\
+\(2.9845\) & \(5.7\times10^{11}\) & \(36\,000\)\\
+\(2.98457\) & \(1.4\times10^{14}\) & \(510\,000\)\\
+\(2.984575\) & \(1.25\times10^{17}\) & \(14\,000\,000\)\\
+\(2.98457518\) & \(6\times10^{19}\) & \(285\,000\,000\)\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-For \(c_0=3962470/10^8\), the full weight is
+\begin{table}[htbp]
+\centering
+\caption{Guarantees from Theorem~\ref{thm:finite}.}\label{tab:fin}
+\smallskip
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(c\) & \(d_{\min}\) & \(10^6p\) & \(K\)\\
+\midrule
+\(2.85\) & \(480\) & \(198150\) & \(2\)\\
+\(2.90\) & \(920\) & \(198150\) & \(2\)\\
+\(2.93\) & \(1\,950\) & \(198150\) & \(2\)\\
+\(2.95\) & \(6\,500\) & \(198150\) & \(2\)\\
+\(2.955\) & \(14\,200\) & \(198150\) & \(2\)\\
+\(2.96\) & \(37\,500\) & \(197650\) & \(3\)\\
+\(2.965\) & \(310\,000\) & \(197000\) & \(12\)\\
+\(2.967\) & \(25\,000\,000\) & \(196800\) & \(120\)\\
+\(2.96725\) & \(3.8\times10^9\) & \(196780\) & \(1\,024\)\\
+\(2.96727\) & \(1.37\times10^{11}\) & \(196778\) & \(4\,096\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Earlier results and the counting obstacle}
+
+Hwang~\cite{Hwang} proved individual optimality for \(d<n\le2d+1\).
+Hu, Hwang and Wang~\cite{HHW} reached \(2n\le5d+1\), conjectured
+the boundary at \(3d\), and showed that pooling saves a test for
+\(n>3d\). For background see Du and Hwang~\cite{DH}. As recounted
+by Leu~\cite[p.~562]{Leu}, Du and Hwang proved \(n\le\lfloor21d/8\rfloor\)
+for every \(d\), and Leu, Lin and Weng proved
+\(n\le\lfloor43d/16\rfloor\) for \(d\ge193\).
+Fischer, Klasner and Wegener~\cite{FKW} established the conjectured
+cutoff for tests of size at most two. Leu~\cite{Leu} gave equivalent
+formulations of the conjecture and a transfer between boundary cases.
+For unrestricted queries, Jung~\cite{Jung} obtained \(M(7,21)=20\)
+and \(M(8,24)=23\). See also the finite calculations
+in~\cite[Section~7]{Kraft}. Our bounds leave open the unrestricted
+instance \((9,27)\), the assertion for \(n\le c_0d\) at the limiting
+constant itself, and the conjecture at \(n=3d\).
+
+Riccio and Colbourn~\cite[Theorem~2.7]{RC} obtained every fixed ratio
+below \(c_{\rm RC}=\log_{3/2}3=2.709511\ldots\) for sufficiently large
+\(d\). Thus \((c_0-c_{\rm RC})/(3-c_{\rm RC})\) is approximately
+\(94.69\%\). To see where the earlier constant comes from, consider
+the transfer at fixed \(g\) in~\cite[Section~3, Lemmas~3 and~4]{HHW}.
+Charging two tests per defective down to \(i\) remaining defectives
+and counting the remaining candidates gives, before the cap \(n-1\),
 \[
- W=-c_0m+\sum_{\text{blocks }Z}w_Z.
+ 2(d-i)+\log\binom{g+i}{i}=2d+\log A_i,\qquad
+ A_i=4^{-i}\binom{g+i}{i}.
 \]
-Only a free singleton \(\blk F\) and an isolated pair \(\blk P\) have
-positive net weights, respectively
+The ratio \(A_{i+1}/A_i=(g+i+1)/(4(i+1))\) puts a maximum at
+\(i=\lfloor g/3\rfloor\). The sum of the \(A_i\) for \(i\ge0\) is
+\((4/3)^{g+1}\) by the binomial series. At this maximizing \(i\),
+\(A_i/(4/3)^g\) is a mode probability of a binomial law with parameters
+\(g+i,1/4\), hence at least \(1/(g+i+1)\). The resulting coefficient
+of \(g\) is \(\log(4/3)\), giving \(1+1/(1-\log(4/3))=c_{\rm RC}\).
+
+The weighted Kraft inequality of Yolanda101~\cite[Theorem~1]{Kraft}
+raises the limiting ratio to \(2.72641408713\ldots\). We use the
+product reference law, the relative entropy comparison and the
+isolated-pair simulation of that work. The obstruction to counting
+with a smaller reference probability \(p\) appears already in a
+positive triple. One test pays one bit, whereas the condition of a
+hit costs \(-\log(1-r^3)=1+\omega\) bits.
+
+\subsection{Why two counts give different ranges}
+
+Test one position of a positive triple. A miss leaves a positive
+pair. We can charge one test for that pair and keep one free label,
+called the spare. Projecting the pair onto its spare makes the spare
+defective exactly on a double hit, of conditional probability \(v\).
+A double hit loses no orientation information, so the mean saving
+is \(v\) bits. Section~\ref{sec:finite} discounts this saving to \(t_K\)
+by changing the reference law of the spares. This permits counting
+at the exact mode with a small explicit error.
+
+For the larger ratio we choose the spare afresh with probability
+\(p\) of being defective. The saving becomes
+\(\delta(p)=v+D_2(v\Vert p)\), where \(D_2\) denotes binary relative
+entropy. To preserve the prescribed size we let all untouched
+components share a single defective count. Section~\ref{sec:count}
+optimizes a common price for that count. The derivative of the gain
+shifts the layer at which we should stop.
+
+There is a second difficulty. Cutting a path between two triples can
+expose two pairs at one end and turn a long arm into a short one at
+the other. Sections~\ref{sec:prices} and~\ref{sec:product} price both
+ends of this cut and reserve a separate counting gain for a triple
+with three pendant pairs. Sections~\ref{sec:stop} and~\ref{sec:transfer}
+combine the shifted count and the adversary. Section~\ref{sec:ceilings}
+determines how far the two ways of treating the spare can go even
+when a positive answer carries a credit into later tests. It also
+determines the cost of omitting the charge on neighboring triples and
+proves Theorem~\ref{thm:width} for bounded-width protocols up to \(3d\).
+Section~\ref{sec:cert} gives the finite arithmetic checks.
+
+\section{Exact restrictions, isolated pairs and interlacing}\label{sec:layers}
+
+In a state on \(m=d+g\) labels, let \(H\) be a multiset of nonempty
+subsets called positive clauses. Write \(\cF_d(H)\) for \emph{all}
+\(d\)-subsets meeting every clause. We identify a set with its
+indicator word. An unused label, in no clause, is free. Degrees count
+clause occurrences, including repetitions. For a nonempty family
+\(\cF\), write \(\dep(\cF)\) for its minimum testing height.
+
+Restricting a tree to a nonempty subfamily gives a tree of at most the
+same height. Thus we may impose a positive subset of a test on a hit.
+We may also fix bits, deleting a zero from every clause or removing
+all clauses containing a fixed one and decreasing \(d\) by one. During
+simulation we erase fixed zeros from tests and supply the answer one
+whenever a test contains a fixed one. We prune constant tests. These
+operations keep the full indicated layer available to the tester.
+
+\subsection{An exact contraction}
+
+The first-contact argument is due to Hu, Hwang and
+Wang~\cite[Section~3, Lemma~3]{HHW}. See Leu~\cite[Lemma~2.8]{Leu}
+for the pair equality and Yolanda101~\cite[Section~6, Lemma~3]{Kraft}
+for the extension to exterior clauses.
+
+\begin{lemma}[Isolated pair]\label{lem:pair}
+Suppose \(\cF_d(H)\ne\varnothing\), \(g\ge1\), and the two positions
+of a pair clause occur nowhere else. Drop the pair, delete one of
+its positions as defective, and leave the other free. For the
+resulting family \(\cF'\) we have
 \[
- \delta=w_{\blk F}-c_0=\frac{1807303}{10^8},\qquad
- \eps=w_{\blk P}-2c_0=\frac{2156000}{10^8}.
+ \dep(\cF_d(H))=1+\dep(\cF').
 \]
-The baseline makes deletion of a label return \(c_0\) units of weight.
-This allows credits to distinguish several patterns even when all their
-net weights are nonpositive. At the root, every label can contribute
-\(\delta\). For fixed replacements the losses are linear in the credits
-and \(c_0\). Setting \(x=q\) in \eqref{eq:local} gives linear constraints
-useful for finding the table by simplex calculations with objective
-\(w_{\blk F}-c_0\). The proof uses the displayed numbers and checks
-the inequalities for all \(x\).
+\end{lemma}
 
-\subsection*{Bounding the reference probability}
+\begin{proof}
+Test the first position. A hit gives \(\cF'\). A miss forces the
+second position defective and gives the restriction of \(\cF'\)
+with the spare good, up to relabelling. This proves the upper bound.
 
-Let \(G\) be the guards in the blocks touched by a test \(S\), and let
-\(m'\) be the total number of vertices of these blocks. Fixing all
-exterior bits leaves an increasing event on \(G\), since every
-exterior clause is positive. For each nonempty upward-closed set
-\(U\subseteq\{0,1\}^G\), let \(\mathcal A_U\) consist of assignments
-to the touched blocks satisfying their local clauses and having
-restriction to \(G\) in \(U\). Compute
+Conversely, simulate a pruned optimal tree of height \(h\) on the
+reduced input, leaving the identity of the spare undecided. Until
+the first query meeting the pair, both lifts obtained by inserting
+a defective in one of its positions agree on every answer. At that
+query designate a tested position as the inserted defective, answer
+one without a test and identify the other position with the spare.
+All later answers can be simulated. This saves at least one test.
+
+At any leaf reached without touching the pair both positions must be
+defective, since otherwise exchanging them gives two candidates there.
+The root cannot be such a leaf. One could move a defective in the
+pair to an exterior good position, preserving all clauses. If such
+a leaf had depth \(h\), its sibling would also be an untouched leaf.
+Their exterior sets \(D_1,D_2\) are distinct and have equal size.
+Choose \(x\in D_2\setminus D_1\). The set \(D_1\cup\{x\}\) together
+with just one member of the pair still meets all exterior clauses and
+all common positive tests. It avoids every common negative test,
+since \(x\in D_2\). Three candidates would reach a parent with just
+two leaves. Thus every untouched path has length at most \(h-1\),
+and its output determines the reduced word as well.
+\end{proof}
+
+The projection retaining all exterior bits makes the spare one exactly
+when both original bits are one. A one has a single lift, whereas a
+zero has two possible orientations. We shall use the equality of
+depths both with and without this projected law.
+
+\subsection{Arbitrary clause sizes in maximum degree two}
+
+Let \(N_i(H)=|\cF_i(H)|\), extended by zero outside \(0\le i\le m\).
+Upward closure gives interval support ending at \(m\).
+
+\begin{lemma}[Interlacing]\label{lem:interlace}
+For maximum degree at most two, \(N_i(H)\) is log-concave. If a
+nonempty clause is added within this degree bound and \(P_i,Q_i\)
+are the counts before and after, then on the support of \(P\)
+\begin{equation}\label{eq:interlace}
+  Q_i/P_i\ \text{is nondecreasing},\qquad
+  Q_{i+1}/P_i\ \text{is nonincreasing}.
+\end{equation}
+The fraction of size-\(i\) words missing a given position of degree
+at most one is nonincreasing in \(i\).
+\end{lemma}
+
+\begin{proof}
+Induct on \(m\), starting with the empty ground set. At fixed \(m\)
+we prove the comparisons using smaller ground sets, then prove
+log-concavity by induction on the number of clauses, starting with
+the binomial coefficients.
+
+For a position \(x\) of degree at most one let \(A_i,B_i\) count
+words of size \(i\) on the other positions after setting \(x\) to
+one and zero, respectively. In passing from \(A\) to \(B\) we add
+at most one shortened clause. A violated singleton gives \(B=0\).
+Hence
 \[
- q_U=
- \frac{\displaystyle\sum_{w\in\mathcal A_U,\ w|_S=0}
-                 59^{|w|}141^{m'-|w|}}
-      {\displaystyle\sum_{w\in\mathcal A_U}
-                 59^{|w|}141^{m'-|w|}}
+\begin{gathered}
+ P_i=B_i+A_{i-1},\\
+ B_i/A_i\ \text{is nondecreasing},\qquad
+ B_i/A_{i-1}\ \text{is nonincreasing}.
+\end{gathered}
 \]
-whenever the denominator is nonzero. The interval
-\([\min_U q_U,\max_U q_U]\) contains \(q\), by conditioning on the
-exterior bits and averaging. The calculation is exact because the
-common denominator \(200^{m'}\) cancels.
+For identical families the last assertion follows from log-concavity
+of \(A\), and otherwise both assertions follow by induction. We
+can read all comparisons by cross multiplication. In particular,
+a positive \(B_i\) at an index with \(A_{i-1}=0\) gives the largest
+possible ratio. It follows that \(B_i/P_i\) is nonincreasing.
+So is \(A_i/P_i\), since its reciprocal on the common support is
+\(B_i/A_i+A_{i-1}/A_i\), and \(A_m=0\).
 
-For any number of touched blocks we may multiply the individual
-upper bounds. Expose the required zeros in one block at a time.
-Earlier zeros are outside the next block, so conditioning on them
-still permits the preceding argument for that block. In particular
-\(q\le r^{|S|}\). Indeed, in the unconditioned product law setting
-the bits in \(S\) to zero can only decrease the probability of the
-increasing event \(\cH\). Bayes' rule gives the claim.
+Order the positions of the new clause. Each has old degree at most
+one, even after substituting zeros at earlier positions. A feasible
+prefix of zeros preserves the minimum size. Indeed, in a minimum
+word using the next position, remove it and, if necessary, select
+another position of its sole incident clause. Failure to find one
+would make the prefix infeasible. Minimality rules out a decrease
+of size. Thus a feasible prefix can lose support only at the top.
 
-\subsection*{Reassigning credits}
+The fraction missing the entire new clause is a product of successive
+conditional zero fractions \(B_i/P_i\) in these restricted families.
+It is nonincreasing, with zero continued beyond any lost support.
+This proves the first comparison in \eqref{eq:interlace}. For the
+second, partition the new size-\((i+1)\) words by the first one in
+the clause. For a given prefix of zeros let \(P_i^{\circ}\) denote
+its old count and \(A_i^{\circ}\) the count after setting the next
+bit to one and removing it. The contribution divided by \(P_i\) is
+\[
+ \frac{P_i^{\circ}}{P_i}\,\frac{A_i^{\circ}}{P_i^{\circ}} .
+\]
+The first factor is the prefix probability and the second is the
+ratio just proved nonincreasing. An impossible prefix contributes
+zero, as does a prefix past its top rank since then no word one
+level higher realizes it. Summing proves the second comparison.
+Finally \(Q_{i+1}/Q_i\) is the second ratio in \eqref{eq:interlace}
+divided by the first on the support of \(Q\). This proves
+log-concavity and closes both inductions.
+\end{proof}
 
-Keep untouched blocks. On the negative side delete the tested labels
-from the touched blocks and from all clauses. On the positive side
-append the test as a clause. For a local update, fix the vertices of
-local singleton clauses to one, remove them and all incident clauses,
-and discard duplicate and redundant local supersets. Make the same
-bit substitutions in exterior clauses. Exterior singletons may remain
-as clauses. We require no update for an impossible answer.
+Take independent Bernoulli \(p\) bits and let \(Z(H)\) be the
+probability of meeting all clauses. Conditional on that event the
+number \(Y\) of ones has law
+\[
+ \pi_i=\frac{N_i(H)p^ir^{m-i}}{Z(H)},\qquad
+ j(H)=\min\{i:\pi_i=\max_j\pi_j\}.
+\]
+The reference parameter is fixed whenever modes are compared.
+Geometric weighting preserves log-concavity and changes each ratio
+in \eqref{eq:interlace} only by a constant. On adding a clause the
+least mode can only stay put or increase by one. Indeed the new
+weights increase strictly up to the old least mode wherever positive,
+and from the old least mode plus one they are nonincreasing. Adding
+a free bit convolves the weights with \((r,p)\), with the same mode
+bound by comparing adjacent sums. Thus removing a clause or deleting
+a free bit cannot increase the mode.
 
-Any residual local clause can be made exterior by marking all its
-vertices as guards. This changes its status for the weight while
-retaining the clause in both \(\cF\) and \(Q\). Surviving old guards
-must stay guards. For any choice of clauses moved to the exterior,
-split the remaining local hypergraph into connected components.
-Allow extra guards and match each component by a bijection to a row
-of the table. An isolated vertex can always be \(\blk X\), or
-\(\blk F\) if private. Moving all clauses to the exterior and using
-only \(\blk X\) is always possible. Maximize the sum of the new
-credits under these operations. If \(a_{\rm del}\) labels were
-deleted, the loss is
+The first ratio also gives stochastic domination of the old size by
+the new size, and the second bounds the new size above in stochastic
+order by the old size plus one. In each comparison the normalized
+difference changes sign at most once from negative to positive
+when the larger law is written first, including unmatched end terms.
+Summing over upper tails proves the assertion. In particular the
+mean rises by between zero and one. At a position of degree at most
+one, the zero probability decreases weakly with \(p\). Its conditional
+probability given size decreases by Lemma~\ref{lem:interlace}, and a
+larger \(p\) tilts the size law by an increasing function. The sign
+of this covariance follows by writing it as half the expected product
+of differences on two independent copies.
+
+\begin{lemma}[Mass at the least mode]\label{lem:mass}
+If \(m\ge1\) and the maximum degree is at most two, then
+\[
+ \Var Y\le m/4,\qquad -\log\pi_{j(H)}\le2+\tfrac12\log m .
+\]
+\end{lemma}
+
+\begin{proof}
+For an individual bit \(X\) admitting both values, setting it to zero
+instead of one adds at most two shortened clauses on the remaining
+labels. The comparison of means gives
+\(\E(Y\mid X=1)-\E(Y\mid X=0)\le1\), including \(X\) itself.
+Multiplying by \(\Pr(X=0)\Pr(X=1)\) bounds \(\Cov(Y,X)\) by \(1/4\).
+Constant bits have covariance zero. Sum over \(X\) to get the variance
+bound. At least \(3/4\) of the mass lies within \(\sqrt m\) of the
+mean by Chebyshev's inequality. At most \(2\sqrt m+1\le3\sqrt m\)
+integers occur there, giving mode mass at least \(1/(4\sqrt m)\).
+\end{proof}
+
+\paragraph{Limits of the degree assumption.}
+In the star \(K_{1,3}\), two complementary vertex covers
+must be the two color classes. With full union and empty intersection
+there are ordered pairs of sizes \(1,3\) and \(3,1\), none of sizes
+\(2,2\). For a two-edge path, adding the center singleton changes
+the counts from \((0,1,3,1)\) to \((0,1,2,1)\), so \(Q_i/P_i\)
+falls from \(1\) to \(2/3\). The conditional mean size at center
+one minus that at center zero is \(1+2p-2=1-2r<0\). The addition
+therefore lowers the mean. Finally join \(K_7\) to an independent
+triple. Complements of vertex covers are independent sets, all of
+size at most three. The counts at sizes \(7,8,9,10\) are
+\(1,3,10,1\), violating \(3^2\ge1\cdot10\).
+
+\section{Counting with a shared defective count}\label{sec:count}
+
+In Sections~\ref{sec:count}--\ref{sec:transfer} we take \(p=p_0\)
+and \(K\ge1000\). The letters \(a,b,k,\beta,U,\alpha\) there have
+their values at \(p_0\). We use \(q\) for a price parameter which
+can change during the counting proof.
+
+\subsection{The two marked components}
+
+Mark \(t\) disjoint components of type \(T\), each a single positive
+triple, and \(s\) of type \(S\), each a positive triple with a pair
+from each of its three inner positions to a distinct outer position.
+No other clause meets these components. All remaining labels form the
+exterior, whose clauses may be arbitrary. Put \(N=t+s\) and
+\(h_0=t+3s\). We count ones in a component in excess of its minimum.
+The respective generating polynomials are
+\[
+ G_T(z)=3+3z+z^2,\qquad G_S(z)=(2+z)^3-1.
+\]
+Indeed each pair in \(S\) allows two single orientations or a double,
+and the all-outer orientation is forbidden. The total excess has
+full support from \(0\) to \(2t+3s\). When contracting a pair, we
+can change its number of ones by one if the remaining components
+can compensate. This is the reason for prescribing only the sum.
+
+Write \(z=q/(1-q)\), \(y=\log z\), where \(0<q<1\). Define
+\begin{equation}\label{eq:dual}
+\begin{aligned}
+ W_T(q)&=-\log(1-q/4)-(.18-q)_+^2-(q-.2)_+^2,\\
+ W_S(q)&=.2q(1-q)-.002-(.18-q)_+^2-\tfrac12(q-.5)_+^2,\\
+ f_A(y)&=\log G_A(z)+W_A(q) \quad (A=T,S),\\
+ F(y)&=t f_T(y)+s f_S(y),\qquad
+ L_{t,s}(i)=\inf_{y\in\R}\{F(y)-iy\}.
+\end{aligned}
+\end{equation}
+By \eqref{eq:root}, \(W_T(p)=\omega\). The subtractions allow a
+return to ordinary counting near either end of the range of excesses.
+We take \(L_{0,0}(0)=0\).
+
+Let \(m_A(q)\) and \(M_A(q)\) denote the derivatives in \(y\) of
+\(\log G_A(z)\) and \(f_A(y)\), respectively. Direct differentiation
+gives
+\[
+\begin{aligned}
+ m_T(q)&=\frac{3}{3-3q+q^2}-1,\qquad
+ m_S(q)=\frac{3q}{(2-q)(1-((1-q)/(2-q))^3)},\\
+ M_A(q)&=m_A(q)+(\ln2)q(1-q)W_A'(q),\qquad
+ J(q)=tM_T(q)+sM_S(q).
+\end{aligned}
+\]
+The quantities \(m_A\) are ordinary mean excesses under word weights
+proportional to \(z^{\text{excess}}\). We use
+\[
+ M_A(0)=0,\quad M_T(1)=2,\quad M_S(1)=3,\qquad
+ 1\le M_A'(q)\le10 .
+\]
+Here and below endpoint values are limits. The last bounds include
+both one-sided derivatives at the breakpoints. Section~\ref{sec:cert}
+gives rational checks of these bounds and of the inequalities
+\(W_A(q)\le0\) for \(q\le.04\) or \(q\ge.85\).
+
+For \(N>0\), let \(\theta(i)\) solve \(J(\theta)=i\). The derivative
+of \(F(y)-iy\) changes sign there, giving the minimum with endpoint
+limits allowed. Write
+\(\mathcal E(i,q)=F(y)-iy-L_{t,s}(i)\). For
+\(\theta=\theta(i)\),
+\[
+ \mathcal E(i,q)=
+ \left|\int_\theta^q\frac{J(x)-i}{(\ln2)x(1-x)}\,dx\right|
+ \le10N D_2(\theta\Vert q),
+\]
+where \(D_2(x\Vert q)=x\log(x/q)+(1-x)\log((1-x)/(1-q))\).
+Indeed \(|J(x)-i|\le10N|x-\theta|\) and the derivative of
+\(D_2(\theta\Vert x)\) is \((x-\theta)/((\ln2)x(1-x))\).
+Since \(\ln u\le u-1\),
+\(D_2(\theta\Vert q)\le(\theta-q)^2/((\ln2)q(1-q))\).
+Using \(J'\ge N\) and \(10/((\ln2)pr)<100\), we obtain
 \begin{equation}\label{eq:loss}
- L=\sum_{\rm touched}w_{\rm old}-\sum_{\rm replacement}w_{\rm new}
-       -c_0 a_{\rm del}.
+\begin{aligned}
+ \mathcal E(i,p)&\le 100(i-J(p))^2/N,\\
+ \mathcal E(i,q)&\le 146(i-J(q))^2/(2N)
+       &&\text{if }q,\theta\in[.01,.90].
+\end{aligned}
 \end{equation}
+For the second line the density factor in the integral is below
+\(146\). Moving from \(q\) toward \(\theta\), the absolute numerator
+decreases at rate at least \(N\), so the area is bounded by that of
+a triangle of height \(|J(q)-i|\) and base \(|J(q)-i|/N\).
 
-Here are details of the finite search in \texttt{credit}. Once a
-component splits, further moves cannot join its parts, so the optima
-add. On a connected component, try every enlargement of the guard
-set for a direct match, and recurse after moving each possible next
-edge to the exterior. Each recursive move decreases the edge count.
-For matching, sort vertices by guard flag and the multiset of sizes
-of incident edges. Try every permutation within equal signatures and
-compare the entire sorted edge lists in the resulting orders.
-This accounts for all isomorphisms preserving the flags.
+\subsection{The local entropy inequality}\label{sec:local}
 
-\begin{lemma}[Small tests]\label{lem:small}
-For any splitting test of size one, two or three, except a test of two
-\(\blk F\) labels, the updated weights can be chosen to satisfy
-\eqref{eq:local}.
-\end{lemma}
-
-\begin{proof}
-A hit on a block is a nonempty subset of its vertices containing no
-whole local clause, since such a clause would force a positive answer.
-Retain one hit per orbit under permutations preserving the guard set
-and the local clauses. A permutation of guards can also permute the
-exterior event. Taking extrema over all increasing events covers this
-possibility even when the exterior distinguishes the guards.
-
-There are \(51,51,14\) representatives of sizes one, two and three,
-respectively, and no larger ones. Combine these as multisets of hits
-on distinct blocks, allowing repetitions. For tests of size at most
-two, join the touched blocks for the update \eqref{eq:loss}. Take
-the exact guard interval through three guards and otherwise take zero
-and the product upper bound as endpoints. Check \eqref{eq:margin}
-with these losses.
-
-For a triple, first keep the new positive clause exterior, marking
-each tested vertex as a guard on that side. The old blocks can then
-be updated separately on both sides. With the interval from zero
-to the product upper bound, try the quadratic criterion of
-Section~\ref{sec:potential} and then \eqref{eq:margin}. If both are
-inconclusive, join the blocks as for smaller tests, allowing the new
-positive clause to be local. The counts in \texttt{check\_small} are
+Write \(\cH(P)=-\sum P\log P\) and
+\(D_2(P\Vert Q)=\sum P\log(P/Q)\) for finite laws with \(P\ll Q\),
+omitting zero terms. The latter is nonnegative by \(\ln u\le u-1\).
+Factoring probabilities into marginal and conditional probabilities
+gives the chain rules for entropy and divergence. In particular,
+under a common map divergence cannot increase, since the omitted
+conditional divergences are nonnegative. Write \(H_2(x)\) for binary
+entropy. Since each answer contributes at most one bit, a binary
+tree identifying a word has height at least its entropy. We often use
 \[
-\begin{array}{ccl}
- \text{Size} & \text{Multisets checked} & \text{Enumeration}\\
- \midrule
- 1&51&51\\
- 2&1\,376&51+\binom{52}{2}-1\\[2pt]
- 3&26\,041&14+51^2+\binom{53}{3}.
-\end{array}
+ 1-H_2(x)+tx
+   =B(t)+D_2\bigl(x\Vert(1+2^t)^{-1}\bigr).
 \]
-The subtraction excludes the two free labels. Exactly seven triples
-need the joined calculation. Each uses two free labels and a third
-hit from the list
-\[
- (\blk X,0),\quad(\blk F,0),\quad(\blk A,1),\quad(\blk J,1),
- \quad(\blk S,1),\quad(\blk G,1),\quad(\blk L,2),
-\]
-where the digit denotes a vertex of a separate block. All resulting
-rational lower bounds are nonnegative.
 
-For example, a fresh triple has \(q=r^3\), \(L_0=3\delta\) and
-\(L_1=3w_{\blk F}-w_{\blk T}\). Retaining the triple as a local clause
-earns \(w_{\blk T}\). Without that credit the inequality already fails
-at \(x=q\), as quantified in Section~\ref{sec:checks}.
-\end{proof}
-
-\section{A partition for arbitrarily large tests}\label{sec:large}
-
-For a large test we can restrict to a subfamily specified by the
-first positive part, or by zeros on the entire test. This has two
-advantages. The cost of marking new guards is bounded on each part,
-and every resulting family is still an exact layer of positive
-clauses after the zeros are removed. The latter property will preserve
-exchangeability of free labels.
-
-\begin{lemma}[Large tests]\label{lem:large}
-For every test of at least four labels, some nonempty subfamily
-giving one answer has potential at least \(\Phi-1\).
-\end{lemma}
-
-\begin{proof}
-First consider a part of the test. Make its positive clause exterior
-and on a negative answer update the touched blocks separately, as in
-the first calculation for triples. A hit on one block has size \(s\),
-upper probability bound \(u\) for all its tested labels to be good,
-and losses \(x_0,x_1\) on the two sides. For each of the \(116\) hit
-patterns take the smallest multiple \(t\) of \(1/100\) at least
-\[
- \max\{s,\ x_0/0.0182,\ x_1/0.058\}.
-\]
-The routine \texttt{check\_chunks} verifies \(t\le1.6s\) and
-\(u^{100}\le r^{100t}\) by rational comparisons. Sum the values of
-\(t\) over the hit blocks and use the product bound. For a part of
-size \(k\) this gives
-\begin{equation}\label{eq:chunk}
- k\le t\le1.6k,\qquad q\le r^t,\qquad
- L_0\le0.0182t,\qquad L_1\le0.058t .
-\end{equation}
-A part containing an entire local clause is already positive.
-
-Order the labels arbitrarily and examine the first seven, or the
-whole test if shorter. Stop on a positive answer. On a negative
-answer impose the zeros, make the local reductions and continue on
-the remaining labels. If a one has been fixed in the remainder,
-the original answer is positive and we can stop. Each terminal
-subfamily implies an answer to the original test. The additional
-answers only select a restriction of the tester's subtree.
-
-For a last part of size at most seven the loss in the best child is
-at most \(1.7\). Indeed the entropy loss is at most one, the divergence
-term is nonnegative, and \(0.058\cdot1.6\cdot7<0.7\). This also
-covers one or two labels by keeping the positive clause exterior,
-even if it is a singleton. We now obtain loss at most one for sizes
-four through seven, allowing an additional \(1.7\) on the negative
-side when the size is seven.
-
-For \(k=4,5,6,7\) and \(100k\le j<160k\), cover the closed interval
-\(j/100\le t\le(j+1)/100\) using
+At price \(q\), a word of type \(A\) and excess \(e\) has probability
+\(z^e/G_A(z)\). Put \(\rho=1-q\), \(\nu=\rho/(1+\rho)\) and define
 \[
 \begin{aligned}
- l&=0,& u&=r^k(24913/25000)^{j-100k},\\
- L_0'&=0.0182(j+1)/100+1.7\,\mathbf 1_{\{k=7\}},&
- L_1'&=0.058(j+1)/100 .
+ n_1(q)&=\frac{\rho+\rho^2}{1+\rho+\rho^2},&
+ n_2(q)&=\frac{\rho^2}{1+\rho+\rho^2},\\
+ o(q)&=\frac{\nu}{1-\nu^3},&
+ l(q)&=\frac{\nu-\nu^3}{1-\nu^3}.
 \end{aligned}
 \]
-These are valid bounds by \eqref{eq:chunk} and
-\((24913/25000)^{100}\ge r\). Substitution of
-\(l,u,L_0',L_1'\) in \eqref{eq:margin} gives a positive result in
-each of the \(60(4+5+6+7)=1\,320\) intervals.
+The first two are the probabilities of missing one and two specified
+positions in \(T\). In \(S\), before the inner triple is imposed,
+each pair has probability \(\nu\) of either specified single
+orientation. Conditioning out the all-outer choice gives \(o(q)\)
+for a zero at an outer position and \(l(q)\) for a zero at an inner
+position. Two or more outer positions are missed with probability
+at most \(\nu^2/(1-\nu^3)\le l(q)\), since \(\nu+\nu^2\le1\).
+All four functions decrease weakly with \(q\), by differentiation
+in \(\rho\) or \(\nu\). Also \(n_2(q)\le o(q)\), since
+\(n_2(q)\le\nu\).
 
-Induct on the remaining length. After a negative prefix of seven
-labels the continuation costs at most \(1.7\) if short, and at most
-one by induction if longer. Thus the final potential on that side
-is at least \(\Phi_0-1.7\). Averaging with the positive side as in
-Section~\ref{sec:potential} gives at least \(\Phi-1\). If the prefix
-is forced negative on the exact layer, the same inequality applies
-at \(x=1\), including the continuation allowance. A forced positive
-prefix allows us to retain the state and stop. This proves the claim
-for a single test of any length at least four.
-\end{proof}
-
-\section{Free pairs and a bound for the remaining tree}\label{sec:free}
-
-A pair of free labels has reference probability \(r^2=0.497025\)
-of being negative. Near this probability the right side of
-\eqref{eq:local} can be very small. We use two tests' worth of
-depth on the positive branch by contracting the pair immediately.
-The count after contraction depends on the probability of a
-\emph{specified} label being defective. The exact layer relates this
-probability to that of a negative pair.
-
-\begin{lemma}[Free pair]\label{lem:free}
-Suppose \(f\ge10K\) blocks are of type \(\blk F\) and there is at
-least one good label. For a test of two such free labels, either the
-negative child has potential at least \(\Phi-1\), or the positive
-child is feasible and its reduction by Lemma~\ref{lem:pair} has
-potential at least \(\Phi-2\).
-\end{lemma}
+Consider a split touching \(j\) marks, \(1\le j\le6\), and possibly
+exterior labels. Conditional on each exterior word, the touched
+words are independent at a common price \(q\) depending on that
+exterior word. Assume the range of prices has length at most \(1/K\).
+Let \(I\) indicate a miss and \(x=\E I\). Count one contraction for
+each singly tested \(T\) and two for each \(S\) tested just at one
+outer position. These are available on a miss, since in the latter
+case the mate is defective and the other two pairs are isolated.
+Let \(C\) denote this count. Allow \(\eps=1\) for a private split
+of six marks before a larger query, and \(\eps=0\) otherwise.
+Then
+\begin{equation}\label{eq:local}
+ 1-H_2(x)+\E[I(C\delta(q)-\eps)]
+ \ \ge\ \E\sum_{\rm touched}W_A(q)-\frac{j}{2K}.
+\end{equation}
 
 \begin{proof}
-Let \(z\) be the probability that a given free label is defective
-under the uniform law on \(\cF\). All \(f\) labels are exchangeable,
-since their permutations preserve every clause and the cardinality.
-Fixing one tested label defective and leaving the other free gives
-exactly the reduced family of Lemma~\ref{lem:pair}. Its count is
-\(zN\), the mass of each word is \(a/p\), and the weight loss from
-the parent is \(\delta\). For \(z>0\) the potential change is therefore
-\[
- K\log z-B\log p-\delta.
-\]
-If \(z\ge p-0.04/K>0\), Bernoulli's inequality gives
-\[
- \frac{z^K}{p^{K-1}}\ge
- p\left(1-\frac{0.04}{Kp}\right)^K
- \ge p-0.04>2^{\delta-2}.
-\]
-This proves the second alternative.
+Let \(u\) be the smallest current price. For a single \(T\) touched
+at one position, the left side is at least
+\(B(\delta(u))=-\log(1-u/4)\). The derivative of this last function
+is at most \(1/(3\ln2)<1/2\), giving the required error.
+For a single outer position of \(S\), even one contraction gives at
+least \(B(\delta(u))\ge u/(4\ln2)\).
 
-Otherwise let \(Y\) count the good free labels. Exchangeability and
-\(\E Y=f(1-z)\) give the negative fraction
+Here is the remaining finite comparison, including the last bound
+for \(S\). Use \(1-H_2(x)\ge2.88(x-1/2)^2\), obtained by integrating
+the second derivative bound \(4/\ln2\) twice. Cover the prices by
+\([L,H']=[i/1000,\min(1,(i+2)/1000)]\) with \(0\le i<1000\),
+choosing \(i=\lfloor1000u\rfloor\). Denote by \(\overline W_A\)
+the upper bounds on this interval specified in
+Section~\ref{sec:cert}. For one component check
 \[
 \begin{aligned}
- x&=\frac{\E[Y(Y-1)]}{f(f-1)}
-    \ge (1-z)^2-\frac{z(1-z)}{f-1}\\
-  &\ge \left(r+\frac{0.04}{K}\right)^2-\frac{1}{4(f-1)}
-    \ge r^2+\frac{0.03}{K}.
+ \overline W_T&\le2.88(1/2-n_2(L))^2,\\
+ \overline W_S&\le\min\{L/(4\ln2),\,2.88(1/2-l(L))^2\}.
 \end{aligned}
 \]
-The first inequality uses \(\operatorname{Var}(Y)\ge0\), and the
-last uses \(2r(0.04)-K/(4(10K-1))\ge0.03\). The negative answer
-deletes two free labels and changes the potential by
-\(K\log x-B\log(r^2)-2\delta\). Again by Bernoulli's inequality,
+The two miss bounds here are below \(1/2\), and cover all remaining
+single-component cases, including a forced hit.
+
+For \(2\le j\le6\), let \(h\) count the singly tested \(T\)'s.
+Conditional independence and the fact that an exterior hit precludes
+a miss give
 \[
- \frac{x^K}{(r^2)^{K-1}}\ge r^2+0.03>2^{2\delta-1}.
+ x\le Q=n_1(L)^h o(L)^{j-h},\qquad
+ C\delta(q)-\eps\ge t'=\frac{h(L/2+L^2/8)}{\ln2}-\ind_{\{j=6\}}.
 \]
-Thus this child loses at most one. For the strict comparisons in
-the two cases it suffices that \(\delta<1/50\) and
+The last inequality follows from the first two terms of
+\(-\ln(1-L/2)\). At \(x_0=\min(Q,(1/2-t'/5.76)_+)\) we check
 \[
- [4(p-0.04)]^{50}>2,\qquad [2(r^2+0.03)]^{25}>2 .
+ 2.88(x_0-1/2)^2+t'x_0\ge j\max(\overline W_T,\overline W_S).
 \]
-The routine \texttt{check\_pair\_threshold} checks these comparisons
-and the bound on the finite population correction.
+This is the minimum on \([0,Q]\). The
+\(1000\sum_{j=2}^6(j+1)=25{,}000\) comparisons prove the claim
+uniformly over all exterior laws and price choices.
 \end{proof}
 
-When few free labels remain, some may later be released from blocks
-and become free again. Paying for a change of weight at each such
-transition would accumulate an uncontrolled error. We instead prove
-a second bound valid for the entire remaining tree.
+\subsection{Counting on a prescribed layer}
 
-\begin{lemma}[Auxiliary bound]\label{lem:aux}
-Designate any \(p_2\) isolated blocks of type \(\blk P\). With \(N,a\)
-as in \eqref{eq:phi},
-\[
- \dep(\cF)\ge\aux=K\log N+B\log a+\eps p_2 .
-\]
+\begin{lemma}[Prescribed excess]\label{lem:prescribed}
+Fix a feasible exterior weight and let \(B_{\rm ext}>0\) be the
+number of exterior words of that weight. If the required excess
+in the marks is \(i\), the depth on the original \(m\) labels is
+at least
+\begin{equation}\label{eq:prescribed}
+ \log B_{\rm ext}+L_{t,s}(i)-\frac{N}{2K}
+                         -(8100+7K)\log(m+1).
+\end{equation}
 \end{lemma}
 
 \begin{proof}
-Keep only the designated pairs for the weight. Treat all other
-labels as guards, retaining all their constraints as exterior clauses.
-Retire each designated pair permanently on first contact, retaining
-any residual constraint. Untouched pairs remain isolated. A test
-missing all designated pairs has zero weight loss, and
-\eqref{eq:local} follows from \(H(x)\le1\) and \(D_2(x\Vert q)\ge0\).
-
-A singleton test of a member of a designated pair has negative
-probability \(pr/(1-r^2)=r/(1+r)\) and loses \(\eps\) on each side.
-A test of two or three labels meeting such a pair either contains
-a whole pair or has negative probability at most \(r^2/(1+r)\).
-Indeed the tested endpoint contributes \(r/(1+r)\) and another
-label contributes at most \(r\) by the product bound. The loss is
-at most \(3\eps\). With \(\alpha=r/(1+r)\), the two checks in
-\texttt{check\_chunks} are positivity of \eqref{eq:margin} for
+Keep a probability law \(P\) on exterior words \(e\) admitting a
+completion. Initially use the uniform law on the \(B_{\rm ext}\)
+words. For each \(e\) the prescribed total fixes the excess \(i(e)\).
+We propagate the quantity
 \[
- (l,u,L_0,L_1)=(\alpha,\alpha,\eps,\eps)
- \quad\text{and}\quad (0,r\alpha,3\eps,3\eps).
+ \mathcal L(P,t,s)=\cH(P)+\E_P L_{t,s}(i(e)).
 \]
-For large tests use the partition of Lemma~\ref{lem:large}, taking
-\(t=1.2\) per tested endpoint of a designated pair and \(t=1\) per
-other tested label. The inequalities
-\(\alpha^{100}\le r^{120}\) and \(\eps\le1.2\cdot0.0182\)
-give \eqref{eq:chunk} for this weight. A part containing a whole
-designated pair is forced positive.
+The law is auxiliary. At every step the tree is required to work on
+the full family with its stated positive clauses and total. In
+particular, conditioning the auxiliary law never removes candidates
+from that family. This distinction allows the use of
+Lemma~\ref{lem:pair} after a split.
 
-At a singleton leaf \(N=1\). Under \(Q\) the designated pairs are
-independent of each other and of the rest. Their largest atom is
-\(r/(1+r)\le r\), whence \(a\le r^{p_2}\). Since \(r^2<1/2\),
-\(B\log r+\eps<0\), and \(\aux\le0\). Induction on tree depth now
-proves the bound. At each test, restrict the corresponding subtree
-to a nonempty part losing at most one unit of the auxiliary potential.
+\paragraph{Terminal estimates.}
+If \(N\le1200\), use just the exterior entropy, choosing any completion
+at each exterior word. At \(y=0\) we have \(q=1/2\), giving
+\(f_T(0)=\log 7-\log(7/8)-.09=2.91\) and
+\(f_S(0)=\log 26+.048<5\). Thus we lose at most \(5N\).
+
+For larger \(N\), first assume the width of the excesses is at most
+\(N/K\). The minimizing prices \(\theta(i(e))\) then have width at
+most \(1/K\). If all are at most \(.027\) or all are at least
+\(.88\), we lose at most \(\log(m+1)\). To see this, let \(C_i\)
+be the coefficient of \(z^i\) in \(G_T^tG_S^s\) and take the ordinary
+odds giving mean excess \(i\). Such odds exist by continuity and
+strict increase of the mean in log odds, whose derivative is
+\(\ln2\) times the variance. Use limits at the endpoints. At those
+odds the rank probabilities are log-concave by
+Lemma~\ref{lem:interlace} applied to the marks. The piecewise linear
+interpolation of their logarithms is concave. At the integer mean
+its value is at least the expected log probability, which is at
+least \(-\log(m+1)\) by comparison with the uniform law on the ranks.
+Consequently
+\[
+ \log C_i\ge\inf_y\{t\log G_T(2^y)+s\log G_S(2^y)-iy\}
+                         -\log(m+1).
+\]
+For each type \(A\) we have
+\(M_A(.027)\le m_A(.04)\) and \(M_A(.88)\ge m_A(.85)\).
+Thus the ordinary minimizing \(q\) is at most \(.04\) or at least
+\(.85\), respectively. Both bonuses there are nonpositive. Evaluating
+\eqref{eq:dual} at these odds gives
+\(\log C_i\ge L_{t,s}(i)-\log(m+1)\). Taking uniform completions
+conditional on \(e\) proves the terminal estimate.
+
+\paragraph{Splitting and feasibility.}
+In the remaining narrow-width case all prices lie in \([.026,.881]\).
+Every excess is interior, with more than one possible marked word.
+Take the first splitting test of a pruned optimal tree of height \(h\).
+If it meets no mark, split \(P\) on the answer. The chain rule and
+\(H_2(x)\le1\) pay for the entropy of that answer. The widths of the
+two conditional laws cannot increase.
+
+If the test touches at most six marks, split on the actual answer.
+Otherwise choose six touched marks and split privately on only their
+tested positions, with no exterior positions. A private hit determines
+the original answer. After a private miss the original tree is still
+available with its full height. Thus before contractions the restricted
+heights are at most \(h-1\) on a hit and \(h-1+\eps\) on a miss.
+Write \(j\) for the number of marks used in this split.
+
+Given \(e\), sample these \(j\) words independently at
+\(q=\theta(i(e))\) to generate the answer. Move all their labels
+to the exterior. On a miss remove known bits and contract the \(C\)
+pairs in \eqref{eq:local}. For the new exterior law, \emph{replace}
+each of these pairs by an independent spare of defective probability
+\(q\), keeping all other conditional data. In a missed \(T\) the
+spare is the excess of that component. In an \(S\) missed at one
+outer label the forced mate and the two contractions account for
+its three minimum ones, and the two spares give its excess.
+Thus a spare may now be one even if the original sampled pair was
+single. The law of the answer is unchanged.
+
+Let \(B'\) be the contribution of the touched marks to the old
+excess after these replacements. Then \(0\le B'\le3j\) and the
+new excess is \(i'=i(e)-B'\). Write \(F_{\rm rem},J_{\rm rem}\)
+for the functions of the remaining marks. Since the removed terms
+of \(J\) also sum to a number in \([0,3j]\),
+\[
+ |i'-J_{\rm rem}(q)|\le3j .
+\]
+Both distances from \(J_{\rm rem}(q)\) to the endpoints of its
+support are at least \(.026(N-j)>3j\), by the derivative bound and
+\(N>1200\). Every sampled assignment therefore has a completion
+with at least one good label among the remaining marks. The same
+is true before replacement and at intermediate contractions, by
+lifting spares. A hit is recorded by a positive exterior clause,
+and a miss by substitutions. The required full families exist, so
+Lemma~\ref{lem:pair} gives height at most \(h-1+\eps-C\) on the
+reduced miss side. Old exterior bits are recoverable from the
+new exterior and the answer, retaining fixed bits as constants.
+
+\paragraph{The change in the count.}
+The new minimizing price differs from \(q\) by at most
+\(3j/(N-j)<.016\), so both prices are in \([.01,.90]\).
+By \eqref{eq:loss},
+\[
+ L_{\rm rem}(i')\ge F_{\rm rem}(y)-i'y-665j^2/N,
+ \qquad y=\log(q/(1-q)),
+\]
+since \(146\cdot9N/(2(N-j))<665\). Let \(Y'\) be the answer and
+\(V'\) the new exterior data apart from \(e\). At fixed \(e\),
+before replacing pairs, the joint entropy of the answer and touched
+words plus the mean excess times \(y\) is
+\(\sum_{\rm touched}\log G_A(z)\). This follows by taking the
+negative log of the word probabilities. On a miss each indicated
+pair, conditional on the rest, has weights \(1,1,z\), so contributes
+\(\log(2+z)\) to this sum of entropy and mean excess times \(y\).
+Its replacement has weights \(1,z\) and contributes \(\log(1+z)\).
+Including the test earned, the change per contraction is
+\[
+ 1+\log(1+z)-\log(2+z)=\delta(q).
+\]
+The mean new exterior entropy is
+\(\cH(P)+\cH(Y',V'\mid e)-H_2(x)\), with conditional entropy averaged
+over \(e\). Hence the mean new \(\mathcal L\) plus the earned tests
+\(1+I(C-\eps)\), less the old \(\mathcal L\), is at least
+\[
+ 1-H_2(x)+\E[I(C\delta(q)-\eps)]
+    -\E\sum_{\rm touched}W_A(q)-665j^2/N .
+\]
+By \eqref{eq:local} the loss is at most \(j/(2K)+665j^2/N\).
+
+\paragraph{Controlling the range of excesses.}
+If the integer width \(w\) is greater than \(N/K\), divide the
+interval at its midpoint and condition \(P\) on the resulting class.
+Each new width is at most \(w/2\). The same tree works for either
+class. This private division costs at most one bit by the entropy
+chain rule. The argument is an induction on the number of marks,
+then height, then integer width. A private test reduces the number
+of marks even on a miss. At each step the original height dominates
+the average of the child heights plus the corresponding tests earned,
+so a uniform bound on losses along a branch suffices.
+
+To bound the number of divisions, use \(x'=Kw/N\) and
+\[
+ \Phi(x')=
+ \begin{cases}
+  2x'&0\le x'\le1,\\
+  2+2\ln x'&x'\ge1.
+ \end{cases}
+\]
+For \(x'\ge1\), \(\Phi(x')-\Phi(x'/2)\ge1\), by differentiation
+on \([1,2]\) and the constant difference \(2\ln2\) thereafter.
+Removing \(j\) marks increases the width by at most \(3j\).
+This increases \(\Phi\) by at most \(6Kj/N\) before changing \(N\).
+The change from \(N\) to \(N-j\) adds at most
+\(2\ln(N/(N-j))\), since \(x'\Phi'(x')\le2\).
+The initial width is zero and
+\(\sum j/N\le\sum\ln(N/(N-j))\le\ln(m+1)\) up to termination.
+There are at most \((6K+2)\ln(m+1)\) divisions.
+
+The curvature losses sum to at most
+\(665\cdot6\ln(m+1)<2800\log(m+1)\). The small terminal cost is
+at most \(\min(6000,5m/3)\le3000\log(m+1)\), and the other terminal
+cost is at most \(\log(m+1)\). The losses \(j/(2K)\) sum to at most
+the initial \(N/(2K)\). These bounds imply \eqref{eq:prescribed}.
 \end{proof}
 
-\begin{proposition}[Exact-layer bound]\label{prop:potential}
-For every nonempty exact layer with a decomposition as in
-Section~\ref{sec:blocks},
+\section{Adversary prices and legal replies}\label{sec:prices}
+
+The adversary maintains positive pairs and triples of maximum degree
+two. Equal or redundant clauses may be kept. The pair multigraph
+consists of paths, cycles and isolated vertices, with two equal edges
+forming a cycle. We count length in edges and consider only paths
+of positive length. An endpoint on no triple is a \emph{free end}. An
+endpoint on a triple is an \emph{arm} of that triple. Two arms on
+the same path at the same triple form a \emph{return}. A free end
+is in a pair, whereas a free label belongs to no clause. We contract
+isolated pairs before considering a new query, unless counting has
+already begun.
+
+\subsection{Weights for cuts and joins}
+
+Take
 \[
- \dep(\cF)\ge\Phi-209 .
+ \sigma=.27350,\qquad \ell=.02884,\qquad
+ \gamma=.285,\qquad \chi=.10 .
 \]
-\end{proposition}
+Define \(R(H)\) as the sum of the following contributions.
+\begin{enumerate}
+\item Count \(1/2\) per free end and one per pair cycle.
+\item A three-arm triple contributes \(\sigma\) if the paths are
+distinct and all have length one, and \(\ell\) otherwise. A triple
+with exactly two arms forming a return contributes \(\chi\) for
+length two and \(\ell\) for every other length. Other triples have
+zero individual contribution.
+\item Add \(\gamma\) for each unordered pair of triples sharing a
+position with their four remaining positions on paths. We call
+these neighboring triples.
+\end{enumerate}
+A triple has at most one such neighbor. The first contribution uses
+at most one unit per pair edge. A two-arm triple can receive both a
+return and a neighboring charge, with \(\chi+\gamma<1/2\).
+Thus \(0\le R(H)\le e=|H|\).
+
+For \(0\le u\le U\), set \(A_u=1+u,\ B_u=1-ku\) and
+\begin{equation}\label{eq:charge}
+ \Gamma_u(H)=
+ \begin{cases}
+  ue&0\le u\le1,\\
+  e+(u-1)R(H)&1\le u\le U .
+ \end{cases}
+\end{equation}
+At \(U\), the two label prices are \(a,b\). An isolated pair
+contributes \(u\) throughout. Its contraction removes one defective,
+so the drop \(A_u-u=1\) equals the test earned. In general the drop
+of \(A_ud+B_ug-\Gamma_u(H)\) in a restriction is
+\begin{equation}\label{eq:move}
+ A_u\Delta d+B_u\Delta g+\Gamma_u(H')-\Gamma_u(H),
+ \qquad \Delta d=d-d',\quad \Delta g=g-g'.
+\end{equation}
+
+\begin{lemma}[Response on a price interval]\label{lem:move}
+Suppose \(g\ge3\), \(d>j(H)\) and no isolated pair is pending.
+For either prescribed interval in \eqref{eq:charge}, a splitting
+query admits one response with \eqref{eq:move} at most one
+simultaneously throughout that interval, before contractions.
+At most four isolated pairs become pending. The stopping rule may
+interrupt a two-step negative after its first step. In this case
+the same bound holds but we earn no test.
+\end{lemma}
 
 \begin{proof}
-Take all \(\blk P\) blocks as designated pairs and let \(f\) count
-the \(\blk F\) blocks. Table~\ref{tab:blocks} gives
-\(W\le\eps p_2+\delta f\). If \(f<10K\), Lemma~\ref{lem:aux}
-applies to the whole subtree, and \(10K\delta\le209\). If \(N=1\),
-the independent free labels and isolated pairs give
-\(a\le r^{f+p_2}\), so \(\Phi\le0\). This includes the case of no
-good labels.
+On the lower interval fix a tested position in an old clause defective
+if possible. At least one clause disappears, so the cost is at most
+\(A_u-u=1\). For a free singleton answer negatively, at cost \(B_u\).
+In a larger free query impose a positive pair at cost \(u\).
 
-In all other cases take a minimum tree with constant tests pruned
-and induct on its depth \(h\). Lemmas~\ref{lem:small} and
-\ref{lem:large} give, for every first test except two free labels,
-a family of potential at least \(\Phi-1\) solvable in depth at most
-\(h-1\). All restrictions used to select that family impose exact
-clauses or fixed bits. The resulting family therefore contains
-\emph{every} hitting set of the new required size. The induction
-hypothesis applies to it.
+On the upper interval write \(z'=u-1\), so \(A_u=2+z'\),
+\(0\le z'\le\alpha<.368180\) and \(.503886<k<.51\). We will use
+\begin{equation}\label{eq:prices}
+\begin{gathered}
+ z'(3-\gamma)\le1,\qquad z'(5/2+\sigma-2\ell)\le1,\qquad
+ z'(2+2\sigma)\le1,\\
+ B_u+3z'/2\le1,\qquad 2B_u+z'(1+\ell)\le1 .
+\end{gathered}
+\end{equation}
+Replace \(k\) by its lower bound in \(B_u\) and check the two
+endpoints \(0,.368180\) of the enlarged interval for \(z'\).
+The expressions are affine. Write \(\Delta R=R(H')-R(H)\).
 
-For two free labels use Lemma~\ref{lem:free}. Its negative alternative
-works as before. In the positive alternative the two labels form an
-isolated pair, so Lemma~\ref{lem:pair} gives depth at most \(h-2\)
-on the reduced family of potential at least \(\Phi-2\).
-The same additive constant \(209\) suffices in each application of
-induction.
+\paragraph{A tested position of degree two.}
+Fix it defective. Two clauses disappear, giving cost
+\(z'(1+\Delta R)\). Deleting a triple exposes at most half a unit
+per arm and creates no sharing. On a cut, each surviving path piece
+can expose one free end and shorten an arm at its far end. If a
+piece disappears entirely, a triple losing its arm cannot newly
+acquire a neighbor, since the position losing that arm is now
+unshared. Its remaining two arms may carry a return of value at
+most \(\chi\). A broken cycle loses its unit.
+
+If both clauses are triples, at most four other arms are exposed.
+With four, the old neighboring charge disappears, giving
+\(\Delta R\le2-\gamma\). With fewer, \(\Delta R\le3/2\).
+If both clauses are pairs, each of at most two pieces contributes
+at most \(1/2+\sigma\). This also covers a cycle broken at the
+tested position, whose residual path has two ends.
+
+For a pair and a triple, the other two positions of the deleted
+triple expose at most one unit together. The cut can contribute
+at most \(1/2+\sigma\). With fewer than two other arms this gives
+\(\Delta R\le1+\sigma\). With two other arms the deleted triple
+was already worth at least \(\ell\). A far triple newly earning
+\(\sigma\) by shortening a path also had three arms, hence had
+paid at least \(\ell\). Thus in the expensive case
+\[
+ \Delta R\le 3/2+\sigma-2\ell .
+\]
+To see that this bound covers the other cases, a surviving shortened
+path has a free end at the cut and cannot create a return at its
+far end. If the path disappears, a return on the two remaining
+arms can gain at most \(\chi<\sigma-2\ell\). A return to the
+deleted triple leaves no far triple to charge. This accounts also
+for a one-edge path. The first line of \eqref{eq:prices} now pays
+for all three cases. Two triples joined by a two-edge path with
+two pendant pairs each illustrate why both old long-arm charges
+are needed in the mixed case.
+
+\paragraph{Shrinking one triple.}
+Setting a degree-one position good replaces its triple by a pair
+on the other two positions. We claim \(\Delta R\le1\).
+At each endpoint formerly in no pair there is either a new free
+end or a new arm of a surviving triple. The individual and possible
+neighboring gains there total at most \(1/2\). An endpoint already
+on a pair extends or joins a path. This cannot shorten a far arm,
+and a return with both ends still on another triple cannot be
+extended. Closing a path makes a cycle for one unit with neither
+endpoint needing a further payment.
+
+More precisely, joining distinct paths may make a return at the
+opposite ends, of length at least three, at cost at most \(\ell\).
+This is the only possible increase in that case. If one endpoint
+is on a path and the other is shared with a triple, a new return
+is included in the allowance at the shared endpoint. If that other
+triple already has two arms, its new third arm has length at least
+two, so the increase is again at most \(\ell\). If both new ends
+meet the same surviving triple, their possible return and neighboring
+charge also fit the endpoint allowances.
+
+\paragraph{A singleton of degree at most one.}
+Make a free position good, or make a triple position good and shrink,
+at cost at most \(B_u+z'\). For a position in a pair make it good
+and its mate defective. The mate occurs twice because the pair is
+not isolated. The old free end disappears. If the other clause is
+a triple, at most two free ends are exposed. For a pair, the cut
+gives at most \(1/2+\sigma\). Hence \(\Delta R\le1/2\), giving
+cost at most \(B_u+3z'/2\).
+
+\paragraph{Two positions of degree at most one.}
+For two free positions, or a free position and one in a triple,
+make both good at cost at most \(2B_u+z'\). Within a single triple
+impose their positive pair and discard the triple. The isolated
+pair costs one unit of \(R\), and the remaining position can expose
+at most another half, giving cost at most \(3z'/2\).
+
+Otherwise consider adding the tested pair. A used free end pays
+back \(1/2\). An extension to a free label replaces this half and
+an attachment to a triple gains at most \(1/2\), including any
+return or neighboring charge. Closing a path uses its two free
+ends for the cycle. Joining two paths can make a return at the far
+ends, covered by the released halves. No other arm shortens.
+Thus the addition has \(\Delta R\le0\) whenever a tested position
+was in a pair, and the new clause costs at most one.
+
+It remains to join degree-one positions of distinct triples.
+Add the pair if \(\Delta R\le0\). Otherwise the joining edge would
+complete three arms at a triple whose two old arms belong to distinct
+paths, or create a neighboring pair. Indeed an old two-arm return
+already pays at least \(\ell\) and cannot become three distinct
+short arms. We answer negatively, as follows.
+\begin{enumerate}
+\item In the distinct-path case shrink that triple first. This joins
+the old paths, costing at most \(\ell\) in \(R\).
+\item For a new neighboring pair with one member already two-armed,
+first shrink the tested triple with one arm and a position shared
+with that member. The resulting third arm there has length at least
+two, so again the increase is at most \(\ell\).
+\item If both tested triples would acquire each other as neighbors
+simultaneously, each had one arm and they share a position.
+The first shrink extends an arm through the shared position. The
+second shrink joins the two old arms by two edges, possibly closing
+a cycle. Any intermediate return charge at the second triple
+disappears. The total increase is at most one for a cycle or
+\(\ell\) for a return at the far ends.
+\end{enumerate}
+In the first two cases the other shrink costs at most one in \(R\).
+The second line of \eqref{eq:prices} covers all these negatives.
+
+\paragraph{Larger queries.}
+When all tested positions have degree at most one, impose a positive
+triple on any three of them. Its arms were free ends, which pay
+for its individual charge and any new neighboring charge. No old
+triple gains an arm, and new sharing must involve the new triple.
+Thus \(\Delta R\le0\).
+
+\paragraph{Feasibility and interruptions.}
+Remove affected clauses, delete the now free fixed bits, and add
+any replacements. The first two operations cannot increase \(j(H)\),
+and each added clause increases it by at most one. Thus a move
+decreases \(d-j(H)\) by at most the number of fixed defectives
+plus the number of new clauses. Before contractions this is at most
+one for all the above moves except two separate shrinks. It includes
+a singleton with a forced mate, and a free label set good together
+with a triple position. Carry out two shrinks in the stated order,
+checking the stopping rule of Section~\ref{sec:stop} between them.
+If stopped, only a restriction has been made, with cost at most
+\(B_u+z'\le1\), and the query need not have been answered.
+A contraction also decreases the gap by at most one. Check the
+rule before each contraction. These checks keep \(d\ge j(H)\).
+At most two good labels have been removed, so \(g\ge1\).
+Upward closure gives a nonempty exact layer, and undoing the
+restrictions gives actual candidates.
+
+Deleting two triples may expose four isolated pairs. A mixed cut
+exposes at most two at the triple and one more on the path.
+Two cuts or two shrinks yield at most two, and replacement within
+one triple can give its own pair and one other. A plain addition
+gives at most its own pair. These bounds also cover deletion of
+one clause on the lower interval and prove the pending-pair bound.
 \end{proof}
 
-\section{Transfer to the dense region}\label{sec:transfer}
+\section{Product probability of the maintained components}\label{sec:product}
 
-The new step in this section is the base lower bound \eqref{eq:mode}.
-We choose a layer on which the reference mass is large. The
-conditional transfer of Hu, Hwang and Wang~\cite[Section~3, Lemma~4]{HHW}
-then lets us increase the number of defectives while keeping the
-number of good labels fixed.
+Mark every isolated triple and every component of type \(S\).
+Thus \(t,s\) now refer to actual components. Let \(b_2\) count
+pending isolated pairs. We need the following comparison at the
+endpoint \(u=U\).
+
+\begin{lemma}[Product bound]\label{lem:product}
+For every maintained multiset,
+\begin{equation}\label{eq:product}
+ \log Z(H)+\Gamma_U(H)+tW_T(p)+sW_S(p)+.16b_2\ge0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Normalize the hitting probability by a factor two per clause, leaving
+the factors \(2^{\alpha R}\) and the bonuses available. An isolated
+triple gives equality by \eqref{eq:root}. For an isolated \(S\) the
+normalized probability and its charge are
+\[
+ Z_S^{\rm norm}=2[2(1-r^2)]^3\left(1-\left(\frac r{1+r}\right)^3\right),
+ \qquad R_S=3/2+\sigma.
+\]
+The three independent hit pairs exclude exactly the all-outer
+orientation. Substitution gives
+\(0<-\log Z_S^{\rm norm}-\alpha R_S<.2pr-.002=W_S(p)\).
+An isolated pair has cost
+\(-\log(1-r^2)=U+\delta(p)<U+.16\).
+Remove these independent components. We can discard all neighboring
+charges in what follows.
+
+\paragraph{Reducing the intersections of triples.}
+Splitting a shared bit into independent copies, one for each
+occurrence, gives a lower bound on the probability. Conditional on
+all other bits the difference between the joint hit probability and
+the product is \(pr\) times the product of the two nonnegative
+increments of the clause indicators. Multiplication by the indicator
+of all other clauses preserves the comparison, even for two clauses
+with several common labels.
+
+Form a graph on triples with one edge per shared label. Call a triple
+bare if it has no arms. Every remaining bare triple has a neighbor.
+Retain an inclusion-minimal set of edges covering the bare triples
+and split all other shared triple positions. Each retained edge
+has a bare endpoint incident to no other retained edge, since
+otherwise it could be removed. Hence each component with edges is
+a star with bare leaves. In a single edge choose a bare end as the
+leaf. Splitting preserves paths and individual triple charges.
+
+First impose the pair paths, then the bare leaves, and finally the
+centers and other triples, called the main triples. The latter
+triples have disjoint position sets. Each leaf contributes the
+factor \(2(1-r^3)\) and leaves a zero at its position in the center
+with probability \(n_1(p)\). Its two remaining positions are
+private. Different leaves are independent before their center
+is imposed.
+
+\paragraph{Path factors.}
+For a path with \(i\) edges let \(P_i\) be its hitting probability
+and \(V_i=2^iP_i\). The first bit is either one or zero with the
+next bit forced to one. Thus
+\begin{equation}\label{eq:path}
+ V_0=1,\qquad V_1=2(1-r^2),\qquad
+ V_i=2pV_{i-1}+4prV_{i-2}\quad(i\ge2).
+\end{equation}
+At \(p_-=.19368988\), \(2p_-+4p_-(1-p_-)>1\). The first five
+positive lengths give lower bounds
+\[
+ .699727,\quad .895756,\quad .784115,\quad .863326,\quad .824269 .
+\]
+In particular \(V_4(p_-)>V_5(p_-)>.82426\), and all \(i\ge4\)
+satisfy \(V_i(p_-)\ge V_5(p_-)\) by induction. Increasing \(p\)
+can only increase path probabilities, by coupling each bit to a
+uniform random variable. Hence a pure path of length at least two
+has \(V_i>4p=2^{-\alpha}\) and receives one unit of \(R\) from its
+ends. A cycle has the same unit. Splitting one vertex reduces it
+to a path of the same length, including for two equal edges.
+
+\paragraph{Allocating factors at main triples.}
+Order first those main triples having two one-edge paths to free
+ends and a third path of length three. Call these triples early.
+Break ties arbitrarily. For a path between distinct main triples
+the earlier and later ends refer to this order. Table~\ref{tab:ports}
+assigns to each position a lower factor \(f\) and an upper bound
+\(q'\) on its conditional zero probability. For a three-edge path
+ending freely, the attached end plays the earlier role.
+
+\begin{table}[htbp]
+\centering
+\caption{Factors and zero bounds at \(p_0\) for positions without a return.}
+\label{tab:ports}
+\smallskip
+\small
+\begin{tabular}{@{}clrr@{}}
+\toprule
+Code & Position & \(f\) & \(q'\)\\
+\midrule
+0 & No path or retained leaf & \(1\) & \(.806311\)\\
+N & Retained bare leaf & \(.951570\) & \(.592910\)\\
+P & One edge to a free end & \(.794960\) & \(.446386\)\\
+B & One edge between triples, earlier & \(.811000\) & \(.446386\)\\
+E & One edge between triples, later & \(.862790\) & \(.628900\)\\
+2 & Length two & \(.946440\) & \(.697400\)\\
+3 & Length three, earlier, non-early triple & \(.880000\) & \(.557470\)\\
+4 & Length three, later, code 3 opposite & \(.891040\) & \(.620610\)\\
+I & Length three, earlier, early triple & \(.884000\) & \(.557470\)\\
+J & Length three, later, code I opposite & \(.887000\) & \(.571360\)\\
+5 & Length at least four & \(.907890\) & \(.648170\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two factors of a path multiply to at most \(V_i\). In particular
+the products for BE, 34 and IJ are bounded by \(V_1,V_3,V_3\),
+respectively, with \(.884000\cdot.887000=.784108\).
+For lengths two and at least four use the squared factor.
+With a free end we have \(V_i2^{\alpha/2}\) available at the attached
+end. For code P this is \(\sqrt p(2-p)\), increasing in this range.
+For the other lengths compare \(4p f^2\) with \(V_i^2\).
+All these comparisons use the lower path bounds at \(p_-\) and,
+where needed, \(p<.19368989\).
+
+\paragraph{Conditional zero probabilities.}
+The bounds must remain valid after any earlier positions of the
+present triple have been exposed as zeros. If such a prefix is
+impossible, the whole miss probability is zero. Otherwise remove
+the path under consideration and, if already imposed, its far
+triple. In the latter case let \(h\) be the probability of at least
+one defective in the other two positions of that far triple under
+the remaining conditions. These positions are outside the path
+and distinct from the exposed zeros, even with parallel paths.
+After substituting the zeros the remaining event is increasing.
+Its probability given that both positions are zero is at most its
+unconditional probability, by coupling. Bayes' rule gives
+\(h\ge1-r^2\). Reimposing the far triple gives zero probability
+\(rh/(p+rh)\) at the far end, between \(n_1(p)\) and \(r\).
+For an unconstrained far end start at \(r\).
+
+If the old end has zero probability \(x\), adjoining an independent
+bit and requiring the new pair to be hit gives new zero probability
+\[
+ D_p(x)=\frac{r(1-x)}{1-rx}.
+\]
+This map decreases in \(x\). Thus at length \(i\) use the larger
+of \(D_p^i(r)\) and \(D_p^i(n_1(p))\), or just \(D_p^i(r)\)
+when the far triple has yet to be imposed. Each comparison sequence
+is nonincreasing in \(p\) by Section~\ref{sec:layers} applied to the
+degree-one endpoint of a path with, respectively, a free far end or
+an otherwise private far triple. For code J the far triple has two
+other independent pendant pairs, so \(h=1-(r/(1+r))^2\) exactly.
+The same endpoint comparison applies to this configuration. At
+\(p_-\), direct iteration gives the short rows in
+Table~\ref{tab:ports}. The two step-four values lie in
+\([.59,.648170]\), and applying \(D_{p_-}\) to the two ends shows
+that this interval is invariant. This proves the remaining row.
+
+\paragraph{Distinct paths.}
+At a main triple with no return the three sequential zero estimates
+bound its miss probability by \(q'_1q'_2q'_3\). Allocate the product
+\begin{equation}\label{eq:ports}
+ 2G f_1 f_2 f_3(1-q'_1q'_2q'_3),
+\end{equation}
+where \(G=1.072200<2^{\alpha\sigma}\) for three one-edge arms,
+\(G=1.007380<2^{\alpha\ell}\) for any other three arms and \(G=1\)
+otherwise. The row \(000\) is absent by the bare-leaf construction,
+and PPP was marked as \(S\). A triple with two P's and a three-edge
+path is early, so can have only I or J there. In particular PP3
+and PP4 are absent, even if two early triples are joined to one
+another. The \(\binom{13}{3}-4=282\) remaining row multisets give
+\eqref{eq:ports} strictly greater than one.
+
+\paragraph{Returns.}
+Before imposing the triple, the two endpoints of a return belong to
+a path independent of the third position. Write \(b_i^{\rm ret}\)
+for the conditional probability that both are zero on a hit path of
+length \(i\). For a fixed zero bound \(q'\) at the third position,
+the contribution \(2V_i(1-q'b_i^{\rm ret})\) increases with \(p\).
+Indeed it is \(2^{i+1}\) times the probability of hitting the path
+and the triple when the third bit is independent with fixed zero
+probability \(q'\). We may therefore evaluate this entire factor at
+\(p_-\). Temporarily using \(p,r,V_i\) at that point, we get
+\[
+\begin{aligned}
+ b_1^{\rm ret}&=0,&
+ b_2^{\rm ret}&=4r^2p/V_2,&
+ b_3^{\rm ret}&=8r^2p^2/V_3,\\
+ b_i^{\rm ret}&=16r^2p^2 V_{i-4}/V_i &&(i\ge4).
+\end{aligned}
+\]
+Both inside neighbors are forced, coinciding at length two.
+For \(i\ge4\) we have \(b_i^{\rm ret}<.46\), first at \(4,5\) and
+then by applying the positive recurrence \eqref{eq:path} to numerator
+and denominator. For these lengths use \(V_5(p_-)\) as lower factor.
+Multiply by the third position's \(f\) and by
+\(1.025800<2^{\alpha\chi}\) for a length-two return with no third
+arm, or by \(1.007380\) otherwise. All \(4\cdot11=44\) products
+exceed one. The finite tests for these and the 282 products above
+are specified in Section~\ref{sec:cert}. Multiplication in the
+order of imposition uses no factor twice, proving \eqref{eq:product}.
+\end{proof}
+
+\section{Stopping at a shifted layer}\label{sec:stop}
+
+The two bonuses change the count preferred by the reference odds.
+Let \(\mu=tm_T(p)+sm_S(p)\) be the ordinary mean excess, and put
+\[
+ \Delta=t\frac{pr}{4-p}+s(\ln2)pr\,\frac{1-2p}{5}.
+\]
+The two coefficients are precisely the derivatives in log odds of
+\(W_T,W_S\) at \(p\), each positive and less than \(.05\).
+Thus \(J(p)=\mu+\Delta\). We start with nonnegative gap \(d-j(H)\)
+and stop for counting when
+\begin{equation}\label{eq:stop}
+ 0\le d-j(H)\le\Delta .
+\end{equation}
+Recompute the marks and check this condition before each answer,
+between two shrinks and before each contraction. For a first visit
+from an empty start we have also
+\begin{equation}\label{eq:overshoot}
+ 0\le j(H)+\Delta-d\le2 .
+\end{equation}
+Indeed the initial shift is zero. An elementary step decreases
+\(d-j(H)\) by at most one by Lemma~\ref{lem:move}. A newly isolated
+marked component must contain a position of some changed clause.
+At most two old clauses are removed and one new clause added in
+such a step, involving at most nine positions. Disjointness bounds
+the increase of \(\Delta\) by \(9\cdot.05\). A contraction affects
+only its isolated pair. This proves \eqref{eq:overshoot}, including
+a stop at the initial state.
+
+\begin{lemma}[Counting at the shifted layer]\label{lem:stop}
+Suppose \eqref{eq:stop} and \eqref{eq:overshoot} hold, \(g\ge1\)
+and \(b_2\le4\). The depth is at least
+\begin{equation}\label{eq:countstop}
+ ad+bg-\Gamma_U(H)-(11000+7K)\log(m+1)-N/(2K).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write \(L_m=\log(m+1)\). First let \(N\le100L_m\).
+We show \(j(H)\le.8m\). For a hitting set of size \(i>.8m\),
+each indispensable one is the unique hit of some clause. That
+clause also contains a zero, since all clauses have size at least
+two. Distinct indispensable ones use distinct witness clauses and
+each zero occurs at most twice. At least \(i-2(m-i)=3i-2m\) ones
+are therefore removable. Counting deletions in both directions
+gives, at any such feasible \(i\),
+\[
+ \frac{\pi_i}{\pi_{i-1}}\le
+ \frac{p}{r}\frac{m-i+1}{3i-2m}<1.
+\]
+For \(m\ge3\) the second factor is at most
+\((.2m+1)/(.4m)\le4/3\), and for \(m<3\) use \(i=m\).
+This proves the mode bound. Since \(N\le m/3\),
+\(d\le .8m+.05N<.82m\). Counting all extensions upwards gives
+\(N_{i+1}/N_i\ge(m-i)/(i+1)\) on feasible ranks below \(d\).
+Thus \(\pi_{i+1}/\pi_i\ge .18p/r>1/100\) there. In particular
+\[
+ \log\pi_d\ge-L_m-.05N\log100 .
+\]
+Use \(\log N_d=ad+bg+\log Z(H)+\log\pi_d\) and
+\eqref{eq:product}. Dropping bonuses totaling at most \(N\)
+costs, together with these errors, at most
+\(L_m+(1+.05\log100)N+.64< 140L_m\). Ordinary counting suffices.
+
+Now let \(N>100L_m\). Under the product law conditioned on \(H\)
+the exterior count and the marked excess \(I_{\rm ex}\) are
+independent. At total \(j(H)\) choose an exterior count \(d_e\)
+and excess \(i_0\) with joint probability at least \((m+1)^{-2}\).
+This is possible because the mode has mass at least \(1/(m+1)\)
+and at most \(m+1\) pairs of counts occur there. We claim
+\[
+ |i_0-\mu|\le3\sqrt{NL_m}.
+\]
+For a summand of the excess, the second derivative of its natural
+log moment generating function is the variance under exponential
+tilting, at most \(9/4\) by comparison with the midpoint of an
+interval of length three. Independence and two integrations give
+\(\ln\E\exp(\lambda(I_{\rm ex}-\mu))\le9N\lambda^2/8\).
+Using Markov's inequality with \(\lambda=\pm4x/(9N)\) bounds either
+one-sided tail at distance \(x\) by \(\exp(-2x^2/(9N))\). At the
+displayed distance this is smaller than \((m+1)^{-2}\), proving
+the claim.
+
+Keep \(d_e\) and set \(i=i_0+d-j(H)\). Each \(m_A(p)<1\), and
+\(3\sqrt{NL_m}<.3N\), so \(0\le i\le N+.3N+.05N<2N\).
+The full support of the excess makes this choice feasible.
+By \eqref{eq:overshoot},
+\[
+ |i-J(p)|\le3\sqrt{NL_m}+2\le5\sqrt{NL_m}.
+\]
+Hence \eqref{eq:loss} costs at most \(2500L_m\).
+Let \(m_e,Z_e\) be the number of exterior labels and their hitting
+probability. The chosen count has marginal probability at least
+\((m+1)^{-2}\), so the exterior word count satisfies
+\[
+ \log B_{\rm ext}\ge ad_e+b(m_e-d_e)+\log Z_e-2L_m .
+\]
+For the marks write \(m_b=3t+6s\) and let \(Z_b\) be their hitting
+probability. Since
+\(Z_b=p^{h_0}r^{m_b-h_0}G_T(p/r)^tG_S(p/r)^s\), we have
+\[
+\begin{aligned}
+ F(\log(p/r))-i\log(p/r)
+ &=a(h_0+i)+b(m_b-h_0-i)\\
+ &\quad+\log Z_b+tW_T(p)+sW_S(p).
+\end{aligned}
+\]
+Add these bounds in Lemma~\ref{lem:prescribed}. The counts sum to
+\(d=d_e+h_0+i\) and \(Z_eZ_b=Z(H)\). Using \eqref{eq:product}
+and \(2+2500+8100+.64<11000\) proves \eqref{eq:countstop}.
+\end{proof}
+
+\section{Seven slopes and transfer to the unrestricted root}\label{sec:transfer}
+
+We give the interpolation and transfer in a form that also applies
+to Section~\ref{sec:finite}. The numerical conditions used here are
+\[
+ 0<\alpha\le.368180,\qquad .5<k<.52,\qquad p<.1985 .
+\]
+They hold for both choices of parameters. For a state let
+\(X=d-kg,\ e=|H|\), and define
+\begin{equation}\label{eq:slopes}
+\begin{aligned}
+ \mathcal U&=\{0,1/3,2/3,1,1+\alpha/3,1+2\alpha/3,U\},\\
+ C(u)&=\min\{u,(U-u)/\alpha\}+u(U-u)/4,\\
+ V&=\min_{u\in\mathcal U}\{d+g+uX-\Gamma_u(H)-C(u)\}.
+\end{aligned}
+\end{equation}
+We have \(0\le C(u)<9/8\) because the minimum in \(C\) is at most
+one and \(U^2<2\). Both endpoint intercepts vanish. At the empty
+start \(V\ge\min(m,ad+bg)-9/8\), by linearity before subtracting
+\(C\). At every state \(V\le m\) and \(V\le ad+bg-\Gamma_U(H)\).
+
+\subsection{Choosing the interval before the answer}
+
+The minimizing slope at the child can differ from that at the
+parent. The point of the common endpoint \(1\) is that the parent
+can predict an interval containing a child minimizer. In a move
+of Lemma~\ref{lem:move},
+\[
+ (X'-e')-(X-e)=k\Delta g-\Delta d+e-e'\in[-1,1+k].
+\]
+A clause addition gives \(-1\). Fixing one defective gives zero
+or one, and a forced mate with a good singleton gives \(1+k\).
+One or two ordinary zero substitutions give \(k\) or \(2k\).
+Replacement of a triple by a tested positive pair gives zero,
+as does each contraction.
+
+Continue the expression minimized in \eqref{eq:slopes} to each
+whole interval. Its two derivatives are respectively
+\[
+ X-e-1+(2u-U)/4,\qquad X-R(H)+1/\alpha+(2u-U)/4 .
+\]
+If \(X-e\le-1\), then \(X'-e'\le k<.52\), so the first derivative
+at the child is at most \(.52-1+1/4<0\). A minimizing slope can
+be taken in \([1,U]\). Use the upper response. If \(X-e>-1\),
+then \(X'-R(H')\ge X'-e'>-2\). The upper derivative is positive
+since \(1/\alpha>2\) and \(U<2\). Use the lower response. In both
+cases evaluate the parent at a minimizing child slope in the
+chosen interval. The parent minimum is at most that value and the
+intercepts cancel. Thus \(V\) drops by at most the tests earned,
+apart from a possible final unpaid unit on an interruption.
+
+Suppose a counting stop on a run starting on \(m\) labels gives
+depth at least \(ad+bg-\Gamma_U(H)-\Lambda(m)\) in the current
+state, with \(\Lambda(m)\ge3\). Here \(m\) in the error always
+refers to the starting size. Start with \(d\ge j(\varnothing)\).
+While counting has not begun and \(g\ge3\), contract pending pairs
+or choose a first splitting query of an optimal tree. There are
+at least two candidates because a mode-size hitting set has
+distinct extensions to size \(d>j(H)\) when \(g\ge1\). A paid step
+decreases the optimal depth, so the procedure terminates.
+
+At \(g=1\) all clauses are automatic and only singletons can split,
+giving depth \(d\). At \(g=2\) specify one good label and fix its
+at most two pair neighbors defective. All remaining clauses are
+automatic with one good label left to find, giving depth at least
+\(d-2\). These stops lose at most four relative to \(V\), covered
+by \(1+\Lambda(m)\). If interrupted, use the counting bound at
+once. Summing from the empty start thus gives
+\begin{equation}\label{eq:roottransfer}
+ M(d,m)\ge \min(m,ad+bg)-9/8-1-\Lambda(m).
+\end{equation}
+The same argument permits a preliminary restriction preserving every
+price, provided nonterminal unpaid restrictions cannot continue
+indefinitely.
+
+\subsection{Transfer at fixed good count}\label{sec:dense}
+
+For clarity, suppose \eqref{eq:roottransfer} holds for nonnegative
+initial gap with \(\Lambda\) nondecreasing. Let \(E(g)\) be
+nondecreasing and satisfy
+\[
+ E(g)\ge9/8+1+\alpha+\Lambda(2g)\quad(g\ge6),\qquad
+ E(g)\ge1.55g\quad(1\le g<6).
+\]
+We claim that the desired bound with error \(E\) holds. The two
+identities governing the switch are
+\begin{equation}\label{eq:forms}
+\begin{aligned}
+ ad+bg-(2d+\beta g)&=\alpha(d-kg),\\
+ 2d+\beta g-(d+g)&=d-kg .
+\end{aligned}
+\end{equation}
+For fixed \(g\) set \(d_0=\lfloor kg\rfloor\). If \(g\ge6\),
+the least binomial mode is at most \((d_0+g+1)p\) by comparing
+consecutive probabilities. Since \(d_0\ge g/2-1\), the gap is
+at least \((1/2-3p/2)g-1-p>0\). Also \(d_0+g\le2g\).
+The first form \(d_0+g\) in the minimum of \eqref{eq:roottransfer}
+is at least \(2d_0+\beta g\), and the second loses at most
+\(\alpha\) by \eqref{eq:forms}. Hence
+\[
+ M(d_0,d_0+g)\ge2d_0+\beta g-E(g).
+\]
+For \(g<6\) this follows from nonnegativity since
+\(2d_0+\beta g\le(1+k)g<1.55g\), including \(d_0=0\).
+
+For \(d\ge\lfloor kg\rfloor\) we prove
+\[
+ M(d,d+g)\ge\min\{d+g-1,\ 2d+\beta g-E(g)\}
+\]
+by induction on \(d+g\). We have the base at equality and the exact
+one-good value. Above the base with \(g\ge2\), answer a singleton
+negatively. The floor cannot increase when \(g\) decreases by one.
+The cap drops by one and the linear expression less \(E\) drops by
+at most \(\beta<1\). For a larger test require any pair in it
+positive and apply Lemma~\ref{lem:pair}. This earns two tests and
+leaves the unrestricted problem with \(d-1\) defectives and the
+same \(g\), still at or above the base. The cap drops by one and
+the linear expression by two, proving the induction.
+
+If \(d<\lfloor kg\rfloor\) and \(g\le2d\), the starting size is at
+most \(2g\), and for \(g\ge6\) the gap is at least
+\((1/2-3p/2)g-p>0\). Use \eqref{eq:roottransfer} directly. Here
+\(ad+bg\) is the smaller linear form and is below \(d+g\) by
+\eqref{eq:forms}. For \(g<6\) nonnegativity again suffices.
+This proves the claim in all cases.
+
+\subsection{Completion of the first bound}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-For \(g\ge1\) set
+In Lemma~\ref{lem:stop}, \(N\) is at most a third of the starting
+size. Thus \eqref{eq:countstop} allows us to take
 \[
- k=\lfloor gp/r\rfloor,\qquad m=g+k,\qquad
- P_g=\binom{m}{k}p^k r^g .
+ \Lambda(m)=(11000+7K)\log(m+1)+m/(6K).
 \]
-Since \(0\le gp-rk<r\), we have \(0\le(m+1)p-k<1\).
-The ratio of consecutive binomial masses shows that \(k\) is a
-mode of \(\operatorname{Bin}(m,p)\). For any binomial law with
-\(m\ge1\) trials the variance is at most \(m/4\). Chebyshev's
-inequality puts at least \(3/4\) of the mass within \(\sqrt m\) of
-the mean, an interval containing at most \(2\sqrt m+1\le3\sqrt m\)
-integers. In particular \(P_g\ge1/(4\sqrt m)\).
-
-Assign all \(m\) labels to free blocks. Then \(a=p^k r^g\), \(Na=P_g\)
-and \(W=m\delta\). Proposition~\ref{prop:potential} gives
-\[
- M(k,m)\ge -k\log p-g\log r+m\delta+K\log P_g-209 .
-\]
-By the positive comparison in Lemma~\ref{lem:free},
-\(-\log p+\delta-2<0\). Using \(k\le gp/r\) in the term with this
-coefficient gives
-\[
-\begin{aligned}
- -k\log p-g\log r+m\delta-2k
- &= k(-\log p+\delta-2)+g(-\log r+\delta)\\
- &\ge \frac{g}{r}\bigl(H(p)+\delta-2p\bigr)
- >\frac{43}{100}g .
-\end{aligned}
-\]
-
-For precision, define \(v=(y-1)/(y+1)\) and use the bounds
-\[
- S(y)=2\sum_{i=0}^{35}\frac{v^{2i+1}}{2i+1},\qquad
- E(y)=\frac{2|v|^{73}}{73(1-v^2)},\qquad
- \ell_\pm(y)=S(y)\pm E(y).
-\]
-The series for \(\ln y\) has tail of absolute value at most \(E(y)\)
-by geometric summation. The rational checks in \texttt{check\_constants}
-are
-\[
- \ell_-(2)>0.69,\qquad A\ell_+(2)<2,\qquad
- -\frac{p\ell_+(p)+r\ell_+(r)}{\ell_+(2)}
-      +\delta>2p+\frac{43}{100}r .
-\]
-The numerator after negation in the last fraction is positive, so
-the fraction is a lower bound on \(H(p)\). This proves the strict
-slope comparison and justifies the constant \(A\) in
-Section~\ref{sec:potential}.
-
-Since \(m\le g/r<3g/2\),
-\(K\log P_g\ge-576\log(16m)\ge-576\log(24g)\). We have proved
-\begin{equation}\label{eq:mode}
- M(k,k+g)\ge2k+T(g),\qquad
- T(g)=\frac{43}{100}g-576\log(24g)-209 .
-\end{equation}
-
-For \(d>k\), substituting \eqref{eq:mode} into the transfer bound of
-Section~\ref{sec:intro} gives
-\[
- M(d,d+g)\ge\min\{d+g-1,\ 2d+T(g)\}.
-\]
-For completeness we give the first-test induction for this bound,
-following Yolanda101~\cite[Section~5]{Kraft}. Induct on \(d+g\).
-Equation~\eqref{eq:mode} covers \(d=k\), including
-\(k=0\). For \(g=1\) only singleton tests can locate the unique good
-label, requiring \(d\) tests in the worst case. Suppose \(d>k\)
-and \(g>1\). A singleton first test has a negative child with
-\(g-1\) good labels. We may apply induction there because
-\(\lfloor(g-1)p/r\rfloor\le k\), and
-\(T(g)-T(g-1)=0.43-576\log(g/(g-1))\le1\). Thus the first test
-and this child give the claimed bound.
-
-For a larger first test restrict its positive side to a specified
-positive pair inside it. Lemma~\ref{lem:pair} and \(d-1\ge k\)
-give a lower bound of
-\[
- 2+M(d-1,d+g-1)
- \ge\min\{d+g,\ 2d+T(g)\}.
-\]
-This completes the induction. In particular \(g\le2d\) implies
-\(gp/r\le d\), proving \eqref{eq:main}.
-
-Finally, if \(g\le(c-1)d\) with \(1<c<3\), a sufficient condition
-for individual optimality is
-\[
- \gamma d\ge576\log(48d)+209,\qquad
- \gamma=1-\frac{57}{100}(c-1).
-\]
-Here \(\gamma>0\) precisely when \(c<157/57\).
-For the three entry values \(d_0\) in Section~\ref{sec:intro}, the
-following integers give the comparisons \(48d_0<2^a\) and
-\(\gamma d_0>576a+209\).
-\begin{center}
-\begin{tabular}{@{}rrrrr@{}}
-\toprule
-\(c\)& \(d_0\)& \(a\)& \(\gamma d_0\)& \(576a+209\)\\
-\midrule
-\(2.75\)& \(7\,000\,000\)&29&\(17\,500\)&\(16\,913\)\\
-\(2.754\)& \(90\,000\,000\)&33&\(19\,800\)&\(19\,217\)\\
-\(2.7543\)& \(420\,000\,000\)&35&\(20\,580\)&\(20\,369\)\\
-\bottomrule
-\end{tabular}
-\end{center}
-In each row \(\gamma d_0\ell_-(2)>576\). The derivative of the
-difference is \(\gamma-576/(d\ln2)>0\) for \(d\ge d_0\), proving
-all three thresholds.
-\end{proof}
-
-\section{Splitting disjoint positive pools in any order}\label{sec:disjoint}
-
-A \emph{disjoint splitting procedure} maintains free labels and a
-list of disjoint occupied pools, each known to contain a defective.
-Initially all labels are free. A query can be a nonempty set of free
-labels or a proper nonempty subset of one occupied pool. A negative
-answer deletes the tested labels, leaving the complement occupied
-when a pool was split. A positive answer makes the tested set occupied,
-releasing its complement in the old pool if there was one. Resolve
-an occupied singleton immediately as defective. The procedure may
-use the total count when choosing queries and deciding when to stop.
-It may interleave searches in any number of pools of arbitrary sizes.
-
-As long as at least one good label remains, Lemma~\ref{lem:pair}
-lets us reserve one further test for each unresolved positive pair.
-A larger occupied pool can survive a split as a pair, so we reserve
-two tests for it. To make these reservations compatible with the
-exact count, also reserve one good label per larger pool in the
-numerical bound below. This reservation does not require that
-particular pool to contain a good label.
-
-For \(h\ge1\) set \(L(0,h)=0\), and for \(D\ge1\) set
-\[
- L(D,h)=\min\{D+h-1,\ 2D+\lfloor h/2\rfloor-1,\ 3D\}
- =\begin{cases}
- D+h-1 & h\le2D,\\
- 3D-1 & h=2D+1,\\
- 3D & h\ge2D+2 .
- \end{cases}
-\]
-
-\begin{proposition}[Disjoint splitting]\label{prop:disjoint}
-Every disjoint splitting procedure with \(d,g\ge1\) has worst-case
-depth at least \(L(d,g)\). More generally, if an unrestricted tree
-has depth at most \(L(d,g)-j\), for an integer \(j\ge1\), then on
-one path the adversary below uses Rule~7 with loss two at least
-\(j\) times.
-\end{proposition}
-
-\begin{proof}
-The adversary maintains a subfamily of the surviving candidates.
-Its unresolved constraints are \(b\) disjoint positive pairs and
-\(t\) disjoint positive pools of size at least three. Write \(d',g'\)
-for the remaining numbers of defectives and good labels, respectively.
-Maintain
-\[
- D=d'-b-t\ge0,\qquad h=g'-t\ge1,\qquad
- V=b+2t+L(D,h).
-\]
-Here \(V\) denotes the adversary value in this section. Initially it
-is \(L(d,g)\). Feasibility follows by filling one position in each
-pool and placing the \(D\) excess defectives arbitrarily among the
-other positions. Whenever \(V>0\) there is more than one candidate.
-A mixed pool permits an exchange within it. If there are pools and
-all are filled with defectives, an exterior good label can be exchanged
-with a pool member. If there are no pools, \(V>0\) implies that both
-kinds of label are present.
-
-For clarity, the increments of \(L\) in \(h\) belong to \(\{0,1\}\),
-and
-\[
- L(D,h+1)=L(D,h)
- \quad\Longleftrightarrow\quad
- D=0\ \text{or}\ h=2D\ \text{or}\ h\ge2D+2.
-\]
-For \(D>0\) we also use the inequalities
-\[
-\begin{aligned}
- L(D,h)&\le3+L(D-1,h-1) &&(h\ge2),\\
- L(D,h)&\le2+L(D-1,h)   &&(h\le2D+1).
-\end{aligned}
-\]
-For \(D\ge2\) the first follows by comparing the three terms of
-the minimum, each of which increases by at most three. For the
-second, the first two terms increase by at most two and
-\(L(D,h)\le3D-1=2+3(D-1)\) in the stated range. For \(D=1\)
-both follow from the displayed pieces and \(L(0,h)=0\).
-
-Retain all previous fixed assignments. Answer a test containing a
-fixed defective positively, and erase fixed good labels. If \(D=0\),
-every free label is good and can be ignored. An empty effective query
-is negative. For every other query use the first applicable rule below.
-A positive restriction on a subset gives a positive answer to the
-entire query.
-
-\begin{enumerate}[label=\textbf{Rule \arabic*.},leftmargin=4.25em]
-\item\label{rule:pair}
-If the query meets a pair, fix a tested member defective and release
-the mate. The pair disappears, \(D,h\) stay fixed, and the loss is one.
-
-\item
-If the query meets a larger pool in at least two labels, require
-the intersection to be positive and release the rest of that pool.
-For an intersection of size at least three the value is unchanged.
-For a pair, \(t\) decreases by one, \(b\) increases by one and \(h\)
-increases by one. The loss is at most one.
-
-\item
-If \(D>0\), \(h=1\) and a free label is tested, fix one such label
-defective. The loss is one since \(L(D,1)=D\).
-
-\item
-If at least three tested labels are free, require their set to be
-positive. Now \(D,h\) decrease by one and \(t\) increases by one.
-The first comparison above bounds the loss by one. If exactly two
-tested labels are free and \(h\le2D+1\), require that pair to be
-positive. Then \(D\) decreases by one and \(b\) increases by one.
-The second comparison bounds the loss by one. In either case the
-previous rules ensure \(D>0\) and \(h\ge2\).
-
-\item
-For a remaining query of free labels alone, answer negatively.
-One label costs at most one by the increment bound. For two labels
-we have \(h\ge2D+2\), so \(L(D,h-2)\ge3D-1\) and the loss is again
-at most one.
-
-\item
-Suppose the only tested label belongs to a larger pool. For a triple
-answer negatively. The triple becomes a pair, \(g'\) and \(t\) both
-fall by one, and \(h\) is unchanged. The loss is one. For a pool
-of size at least four answer negatively if \(h\ge2\), losing at most
-one. If \(h=1\), fix the tested member defective and release the
-rest. Here \(D\ge1\), since with \(D=0\) this pool would supply at
-least three good labels and every other larger pool at least two,
-giving \(h\ge2\). The loss is \(2+L(D,1)-L(D,2)=1\).
-
-\item\label{rule:cross}
-The remaining query meets a larger pool in one label and tests
-something else as well. Fix that pool member defective and release
-the rest of its pool. This crossing step costs
-\[
- 2+L(D,h)-L(D,h+1)\le2.
-\]
-The cost is two precisely when \(D=0\), \(h=2D\), or \(h\ge2D+2\).
-\end{enumerate}
-
-These restrictions preserve feasibility. A fixed pool member uses
-the defective already reserved for its pool. Creating a pool or
-fixing a free defective uses one excess defective. The negative
-rules delete only available good labels and leave at least two
-members of any pool they meet. The displayed changes preserve
-\(D\ge0\) and \(h\ge1\), so the filling argument applies after
-each step.
-
-For a disjoint splitting procedure the tester's declared pools need
-not coincide with the adversary's. The following invariant rules out
-Rule~7. Each adversary pool is a declared pool. Every other declared
-pool contains a fixed defective and all its unfixed members are
-adversary-free. Every unfixed label declared free is also
-adversary-free. Initially this holds. A split of an adversary pool
-either keeps an occupied part in both descriptions or fixes a
-defective in the tested part and releases the complement. A query
-among declared free labels or inside any other declared pool either
-contains a fixed defective or, after fixed labels are removed, tests
-only adversary-free labels. A positive answer then creates a common
-pool or leaves a declared pool containing a fixed defective. A
-negative answer in a declared pool with a fixed defective leaves that
-defective in the complement. Released labels can include a previously
-fixed defective, which stays fixed for all subsequent answers.
-When \(D=0\), ignored free labels may be retained as good placeholders
-because \(D\) never increases. These observations prove the invariant
-and exclude a crossing step for the procedure.
-
-At a leaf the value must be zero by nonuniqueness at positive value.
-If the constructed path has length \(s\) and \(e\) crossing steps
-of cost two, summing the losses gives \(L(d,g)\le s+e\). In the
-disjoint class \(e=0\). For an unrestricted tree with
-\(s\le L(d,g)-j\) we obtain \(e\ge j\), as asserted.
-\end{proof}
-
-\subsection*{Matching tests near the cutoff}
-
-For \(d,g\ge1\) a procedure admissible in both classes gives the upper
+In particular \eqref{eq:roottransfer} gives the weaker convenient
 bound
 \[
- \min\{d+g-1,\ 2d+\lfloor g/2\rfloor-1\}.
+ M(d,m)\ge\min(m,ad+bg)-6-(11000+7K)\log(m+1)-m/(6K)
 \]
-For \(n\ge3d+1\) the second expression agrees with the upper bound
-of Leu~\cite[Proposition~3.8]{Leu}. We give the construction to check
-admissibility. Individual testing gives the first term. To obtain
-the second, induct on \(d+g\), stopping on a homogeneous set and
-using individual tests for \(g=1\). Otherwise test a pair. A negative
-answer consumes two good labels for one test. After a positive answer
-test one member. This consumes one defective and possibly one good
-label for two tests, leaving the other member free if the tested
-member is defective. On each nonhomogeneous child the expression
-\(2d+\lfloor g/2\rfloor-1\) drops by at least the number of tests
-used. For a homogeneous child the starting budget is at least two
-when \(g\ge2\). This proves the bound.
+whenever the starting gap is nonnegative. Since \(6+\alpha<1000\),
+\(E_0\) meets both conditions of Section~\ref{sec:dense}, giving
+\eqref{eq:main}.
 
-At most one positive pair is pending, so the active width is at most
-two. The minimum above equals \(L(d,g)\) through \(g=2d+3\), and
-is strictly below \(d+g-1\) for all \(g>2d\). This proves the
-disjoint part of Theorem~\ref{thm:cutoff} and supplies the upper
-bounds for the other part.
+Take \(K=\max\{1000,\sqrt{g/\log(2g+2)}\}\).
+Then \(E_0(g)=O(\sqrt{g\log(2g+2)})\).
+For \(g\le(c-1)d\) and \(1<c<c_0\), the difference \(d-kg\)
+is at least \([1-k(c-1)]d>0\). By \eqref{eq:forms} this is
+the smaller surplus over \(d+g\), and it absorbs the error
+uniformly for large \(d\). Individual testing gives the matching
+upper bound. At \(g=2d\), \(k>1/2\) makes \(ad+bg\) the smaller
+linear form, proving the boundary estimate.
 
-\section{Arbitrary overlaps on at most five active labels}\label{sec:width}
+A sufficient condition for each row of Table~\ref{tab:main} is
+\begin{equation}\label{eq:threshold0}
+ d[1-k(c-1)-2/(3K)]\ge (12000+7K)\log(4d+2).
+\end{equation}
+Indeed \(g\le2d\) gives \(g/(3K)\le2d/(3K)\) and
+\(\log(2g+2)\le\log(4d+2)\).
+At the listed threshold the inequality holds even with
+\(k=.503886174431875\) as an upper bound. The coefficient in
+brackets exceeds \((12000+7K)/(d\ln2)\) there, an upper bound
+on the derivative of the right side which decreases thereafter.
+Section~\ref{sec:cert} describes the arithmetic.
+\end{proof}
 
-We now permit a single test to mix several positive pools and fresh
-labels. Prune tests constant on the surviving family. In the pruned
-tree start with no clauses and, after each answer, use the following
-syntactic reductions.
+\section{Finite thresholds by counting at the exact mode}\label{sec:finite}
+
+In this section \(p\in[p_*,p_7]\), \(K\ge2\), and all functions
+of \(p\) in Section~\ref{sec:intro} are evaluated at this choice.
+We have \(1/3\le\alpha<.346\), \(.5<k<.52\), \(p<.1985\).
+We stop at \(d=j(H)\), with no shift. Only isolated triples are
+marked in the counting step. A smaller set of path charges suffices
+in this range, and the projection of the spare allows much smaller
+values of \(K\).
+
+\subsection{The finite-threshold adversary}
+
+Use pairs and triples of maximum degree two and optionally isolated
+positive four-clauses. Let \(S_{\fin}\) count triples with three
+distinct one-edge arms and \(D_{\fin}\) count neighboring pairs
+of triples as in Section~\ref{sec:prices}. Thus \(S_{\fin}\)
+includes triples joined by short paths to other triples. Define
+\[
+\begin{aligned}
+ R_{\fin}(H)={}&\tfrac12\#\{\text{free ends}\}+\#\{\text{pair cycles}\}\\
+               &+\tfrac13 S_{\fin}(H)+\tfrac18 D_{\fin}(H).
+\end{aligned}
+\]
+Write \(\Gamma^{\fin}_u\) for \eqref{eq:charge} with \(R_{\fin}\)
+in place of \(R\), including four-clauses in \(e\).
+As before \(0\le R_{\fin}\le e\) and an isolated pair contributes
+\(u\) to the charge. In the upper interval put \(z'=u-1\).
+Then \(A_u=2+z'\) and \(B_u\le(1-z')/2\).
+
+\begin{lemma}[Responses up to the exact mode]\label{lem:finmove}
+With \(g\ge3\), \(d-j(H)\ge1\) and no pending isolated pair,
+either prescribed interval admits a response as in
+Lemma~\ref{lem:move} for \(\Gamma^{\fin}_u\), allowing preliminary
+four-to-three restrictions at zero cost. With \(l\) completed
+pair contractions the cost is at most \(1+l\), and a completed
+answer earns \(1+l\) tests. At most four pairs can be pending at
+the stop. For a completed response (after any separate preliminary four-to-three
+restrictions, each of which replaces one four-clause by a triple with
+\(\Delta d=0\) and \(|H'\setminus H|=1\)), including its contractions,
+\[
+ \Delta d+|H'\setminus H|\le5,\quad
+ 0\le\Delta g\le2,\quad -6\le |H'|-|H|\le1 ,
+\]
+where multiset differences use surviving label names.
+\end{lemma}
+
+\begin{proof}
+If a query touches an isolated four-clause, restrict the clause to
+a positive three-subset without answering the query. This leaves
+all prices unchanged. Removing the four-clause and adding the
+triple decreases the mode gap by at most one. Check for equality
+and otherwise reoptimize the tree. Each such preliminary step
+reduces the number of four-clauses. For a query avoiding them the
+lower-interval rule of Lemma~\ref{lem:move} works unchanged.
+
+In the upper interval write \(\Delta R_{\fin}\) for the change
+in the new charge. Deleting a triple exposes at most half per arm.
+A cut can shorten a path, creating at most one new short triple per
+surviving piece, worth \(1/3\). A triple losing an arm cannot newly
+count in \(D_{\fin}\), since its position losing the pair is then
+unshared. A broken cycle loses its unit.
+
+\paragraph{Degree two.}
+Fix a tested degree-two position defective. The cost is
+\(z'(1+\Delta R_{\fin})\). For two triples the other four
+positions expose at most two units, and if all four are arms the
+old neighboring charge disappears. Otherwise the gain is at most
+\(3/2\). For a pair and a triple the latter exposes at most one
+unit at its two other positions and the cut adds at most \(1/2+1/3\).
+Two pairs give at most two free ends and two new short triples.
+The respective cost bounds are
+\[
+ z'(3-1/8),\qquad z'(5/2+1/3),\qquad z'(2+2/3),
+\]
+all below one at \(z'=.346\).
+
+There is an optional negative for a singleton at the shared center
+of two triples with four arms on four distinct paths, provided
+\(d-j(H)\ge2\). Set the center good and substitute both pairs of
+remaining positions. Each joins two distinct paths. No cycle, free
+end or short triple is created, and no new neighboring pair appears.
+The cost is at most \(B_u\), and the gap decreases by at most two.
+For example, let each arm run by one edge either to a free end
+or to another triple with two pendant pairs. With \(i\) arms of
+the latter kind, \(0\le i\le4\), there are \(4+i\) free ends and
+\(i\) short triples. The two placements for \(i=2\) give six shapes
+in all. In each, deleting the center as defective changes
+\(R_{\fin}\) by \(2-1/8\), whereas the negative does not increase it.
+
+\paragraph{A shrink and singleton queries.}
+Shrinking a triple at a degree-one good position increases
+\(R_{\fin}\) by at most one. At each remaining position outside
+the pair paths there is either a new free end or an arm at a
+surviving triple. The latter can newly count in \(S_{\fin}\) or
+\(D_{\fin}\), mutually exclusive there, so each endpoint costs
+at most \(1/2\). Extending or joining paths cannot shorten them.
+Closing a path costs one unit with no other endpoint payment.
+Two particular shrinks give no increase. One joins distinct paths.
+The other extends a path to a position shared with a triple already
+having two arms. The new third arm has length at least two, excluding
+both premiums at that triple.
+
+For a free singleton or a degree-one triple position make it good,
+shrinking if necessary, at cost at most \(B_u+z'\).
+For a degree-one pair position make it good and its mate defective.
+The mate occurs twice. The old free end disappears and the other
+clause gives at most two free ends if a triple, or one free end
+and one new short triple if a pair. Even the upper bound
+\[
+ z'+B_u+z'(1+1/3-1/2)\le1
+\]
+holds throughout the interval.
+
+\paragraph{Two tested positions of degree at most one.}
+Make two free labels, or a free label and a triple position, good
+at cost at most \(2B_u+z'\le1\). For two positions of one triple
+impose their positive pair and discard the triple. Its isolated
+pair and at most one exposed free end cost at most \(3z'/2\).
+If a tested position is in a pair, adding the tested pair is
+affordable. Each free end used releases \(1/2\), covering a new
+free end or at most \(1/3\) at a triple. Two free ends pay for a
+cycle, and no far path shortens.
+
+For distinct triples add the pair if \(R_{\fin}\) does not increase.
+Otherwise it would complete an \(S_{\fin}\) or a \(D_{\fin}\).
+In the former case shrink first the triple whose two old short
+arms are on distinct paths. In the latter, if the neighbor already
+had two arms, first shrink the tested triple with one old arm and
+a position shared with that neighbor. These are the two zero-increase
+shrinks above. If both members would be completed at once, the
+tested triples share a position and each has one arm. Shrinking
+the first extends its arm to the shared position. The second still
+has a degree-one tested position, so earns no premium. Its shrink
+costs at most one, including a possible cycle. In all cases the
+negative costs at most \(2B_u+z'\le1\). If the first shrink reaches
+the mode, stop at cost at most \(B_u+z'\), earning no test.
+
+\paragraph{Larger queries and contraction.}
+Impose a positive triple on three tested positions of degree at most
+one. Each arm of the new triple was a free end. The two needed for
+a new neighboring charge, or the three for a short triple, pay
+for that gain. No old triple acquires an arm. Alternatively impose
+a four-clause on four tested free positions if available. Either
+choice costs at most one.
+
+The bound on the decrease of the gap in Lemma~\ref{lem:move} applies
+before each contraction. The optional common-center negative uses
+the stated extra unit of gap. All other substitutions are single
+steps or checked separately between the two shrinks. Check the
+mode before each contraction as well. Hence \(d'\ge j(H')\),
+\(g'\ge1\), and every restriction lifts to the original layer.
+Deleting at most two clauses exposes at most four isolated pairs,
+or at most two for a single deleted clause or a forced mate.
+A shrink creates at most its own new pair, two shrinks at most two,
+and replacement within a triple gives at most two including an
+exposed pair. A plain addition creates at most its own pair.
+In the deletion cases at most one defective is initially fixed,
+and each contraction adds one to \(\Delta d\). In the replacement
+cases a newly inserted pair is either retained or contracted,
+and contributes at most one to \(\Delta d+|H'\setminus H|\).
+Each preliminary four-to-three restriction is accounted for separately
+and rechecks the mode before the query is answered.
+These facts give the size bounds. Each contraction earns one and
+costs one at every price, proving the lemma.
+\end{proof}
+
+\subsection{The product estimate with 151 local products}
+
+Let \(T_{\fin}\) denote the number of isolated triples.
+
+\begin{lemma}\label{lem:finproduct}
+In the finite-threshold adversary,
+\begin{equation}\label{eq:finproduct}
+ -\log Z(H)\le \Gamma^{\fin}_U(H)+\omega T_{\fin}+.16b_2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Normalize by two per clause. Isolated triples use exactly \(\omega\)
+each, an isolated four-clause has \(2(1-r^4)>1\), and each isolated
+pair has cost \(U+\delta(p)<U+.16\). Remove these components.
+The independent-copy comparison and minimal cover of bare triples
+in Lemma~\ref{lem:product} apply without change. They preserve
+\(S_{\fin}\) and the path ends. We discard \(D_{\fin}/8\) for this
+estimate. Impose the paths, bare leaves, then main triples in any
+order.
+
+Write \(W_i^{\fin}=2^iP_i\) for the normalized path probabilities
+at the present \(p\). They obey \eqref{eq:path}. At
+\(p_{\rm L}=196777/10^6<p_*\) the first five lower bounds are
+\(.709,.911,.807,.862,.862\), and
+\(2p_{\rm L}+4p_{\rm L}(1-p_{\rm L})>1\). Thus \(.862\) holds for
+all lengths at least four by the recurrence and monotonicity.
+For a pure path of length at least two, or a cycle split into such
+a path, the additional factor suffices since \(.807\,2^{1/3}>1\).
+
+\begin{table}[htbp]
+\centering
+\caption{Factors and zero bounds for \(p_*\le p\le p_7\).}\label{tab:finports}
+\smallskip
+\begin{tabular}{@{}clrr@{}}
+\toprule
+Code & Position & \(f\) & \(q'\)\\
+\midrule
+0 & No path or retained leaf & \(1\) & \(.804\)\\
+N & Retained bare leaf & \(.963\) & \(.592\)\\
+P & One edge to a free end & \(.799\) & \(.446\)\\
+B & One edge between triples, earlier & \(.816\) & \(.446\)\\
+E & One edge between triples, later & \(.869\) & \(.626\)\\
+2 & Length two & \(.954\) & \(.694\)\\
+3 & Length three & \(.898\) & \(.618\)\\
+4 & Length at least four & \(.928\) & \(.645\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Table~\ref{tab:finports}, \(.816\cdot.869<W_1^{\fin}\), and
+\(W_1^{\fin}2^{\alpha/2}=\sqrt p(2-p)>.799\).
+At lengths two, three and at least four the squares of the listed
+factors are bounded by \(.911,.807,.862\), respectively. With one
+free end those lower bounds multiplied by \(2^{1/6}\) cover the
+single attached factor.
+
+For the conditional bounds use the path removal argument of
+Lemma~\ref{lem:product}, which applies after any possible prefix of
+zeros. At \(p_{\rm L}\), writing \(D=D_{p_{\rm L}}\),
+\(r_{\rm L}=1-p_{\rm L}\), \(n_{\rm L}=n_1(p_{\rm L})\), we have
+\[
+\begin{gathered}
+ n_{\rm L}<.592,\quad D(r_{\rm L})<.446,\quad D(n_{\rm L})<.626,
+ \quad D^2(r_{\rm L})<.694,\\
+ D^3(r_{\rm L})<.556,\qquad .59<D^3(n_{\rm L})<.618 .
+\end{gathered}
+\]
+Also \(D^4(r_{\rm L})<.645\) and \(D(.645)>.59,\ D(.59)<.645\).
+Since \(D\) decreases, the two fourth iterates are in the invariant
+interval \([.59,.645]\). The comparison sequences decrease with
+\(p\) as before, and \(2(1-r^3)>.963\) supplies the bare-leaf factor.
+
+For three positions without a return use \eqref{eq:ports}, now with
+\(G=1.080<2^{\alpha/3}\) if all three codes belong to
+\(\{\mathrm P,\mathrm B,\mathrm E\}\), and \(G=1\) otherwise.
+Only \(000\) is absent, so there are \(\binom{10}{3}-1=119\)
+products. For a return of length one the pair forces the triple
+to be hit. For a longer return split one endpoint into independent
+copies for the pair and the triple before imposing the clauses.
+The new private triple position has zero probability at most
+\(.804\). The other position receives the whole path factor and
+zero bound from \(D_p^i(r)\), since the split end is free on the
+path. Thus the two rows for these positions are \((1,.804)\) and,
+in order of length \(1,2,3,\ge4\), one of
+\[
+ (.709,0),\qquad(.911,.694),\qquad(.807,.556),\qquad(.862,.645).
+\]
+No short-triple bonus is used for a return. The \(4\cdot8=32\)
+choices with the third position and the 119 preceding products all
+give \eqref{eq:ports} greater than one. Multiplying proves
+\eqref{eq:finproduct}.
+\end{proof}
+
+\subsection{Projecting the spare and tilting twice}
+
+The first tilt below changes the exterior law to account for double
+hits without spending the same divergence twice. The second tilt is
+on a binary answer and pays for continuing a large query after a
+private miss.
+
+\begin{lemma}[Double tilt]\label{lem:tilt}
+Mark \(T\) isolated triples in any feasible exact-size family. Let
+\(P\) be any law on this layer. Let \(Q\) be the product of the
+independent Bernoulli \(p\) laws on the marked triples, each
+conditioned on a hit, and an independent arbitrary exterior law.
+Assume \(P\ll Q\). With \(w=\min(\omega,w_K)\), the minimum height
+\(h\) on the family satisfies
+\begin{equation}\label{eq:tilt}
+ h\ge\cH(P)-K D_2(P\Vert Q)+wT .
+\end{equation}
+Exterior clauses may have arbitrary sizes and degrees.
+\end{lemma}
+
+\begin{proof}
+Induct lexicographically on \((T,h)\), allowing the exterior law
+to change. At \(T=0\) ordinary entropy suffices. In a singleton
+family, every untouched marked triple must be entirely defective,
+since any other allowed pattern has a distinct permutation.
+Its \(Q\)-probability is \(p^3/(1-r^3)\). The divergence of the
+point mass is at least \(T\log((1-r^3)/p^3)\), which pays the
+reward, including for \(g=0\).
+
+Take the first query in a pruned optimal tree. If it meets at most
+six marks use its actual answer. Otherwise split privately on the
+tested positions of six touched triples, as in
+Lemma~\ref{lem:prescribed}. A positive determines the original answer.
+On a negative we reserve one additional test for the original
+query. Write \(j\le6\) for the number of marks in the split,
+\(s\) for the number touched at exactly one position, and
+\(\eps\) for the private-split indicator. Let \(x,q\) be the
+respective miss probabilities under \(P,Q\), with conditional
+laws \(P_i,Q_i\) at answer \(i\). A splitting query cannot contain
+a whole marked triple. Release the \(j\) touched marks. Untouched
+triples retain their independent reference laws under either
+conditional. Sides of zero \(P\)-mass need not be used.
+
+On a miss the tested zeros may be deleted bijectively. The \(s\)
+singly touched triples leave \(s\) isolated pairs. If any good label
+remains, contract them successively by Lemma~\ref{lem:pair}. Project
+each pair onto its spare, writing \(\bar P,\bar Q\) for the image
+laws and \(J_{\rm sp}\) for the number of defective spares. The
+conditional number of lifts is at most \(2^{s-J_{\rm sp}}\). Thus
+\[
+ \cH(P_0)\le\cH(\bar P)+s-\E_{\bar P}J_{\rm sp},\qquad
+ D_2(P_0\Vert Q_0)\ge D_2(\bar P\Vert\bar Q).
+\]
+Under \(\bar Q\) the spares are independent with probability
+\(p^2/(1-r^2)=v\) of a double hit. Change the exterior law by
+\begin{equation}\label{eq:qprime}
+ Q'=\frac{2^{-J_{\rm sp}/K}\bar Q}{(1-v+v2^{-1/K})^s}.
+\end{equation}
+The denominator in \eqref{eq:qprime} is the normalizing expectation and the untouched
+marks are unaffected. Expanding the logarithm gives
+\[
+ K D_2(\bar P\Vert Q')=
+ K D_2(\bar P\Vert\bar Q)+\E_{\bar P}J_{\rm sp}-s t_K .
+\]
+The earned \(s\) tests plus induction on the projected family
+therefore give, on the miss side before a private continuation,
+at least
+\[
+ \cH(P_0)-K D_2(P_0\Vert Q_0)+w(T-j)+s t_K.
+\]
+If no good label remains, the miss law is a point mass. Every
+indicated pair is double and all untouched triples are entirely
+defective. Hence the conditional divergence is at least
+\(s\log(1/v)+(T-j)\log((1-r^3)/p^3)\). This pays the same bound
+with zero tests, since \(t_K\le v\) by Jensen and \(v<1/9\).
+On a hit apply induction with \(P_1,Q_1\) and \(T-j\) marks, with
+no contraction. For \(j=0\) both child heights decrease. For
+\(j>0\) the number of marks decreases even on a private miss.
+
+The original height dominates one plus the weighted mean of
+the two restricted heights less \(\eps x\). The two chain rules
+therefore reduce the induction to
+\begin{equation}\label{eq:binary}
+ 1-H_2(x)+K D_2(x\Vert q)+(s t_K-\eps)x\ge j w.
+\end{equation}
+We check this uniformly in \(x\).
+
+For \(j=0\) the inequality is immediate. For \(j=s=1\) dropping
+the divergence gives minimum \(B(t_K)=w_K\) at
+\(x=(1+2^{t_K})^{-1}\). For all remaining cases we use
+\[
+ n_1(p)<.592,\qquad n_2(p)<.27,\qquad
+ \omega<.054,\qquad t_K\ge t_2>.093 .
+\]
+The first three follow at \(p_{\rm L}\) by monotonicity. For the
+last, if \(K'\ge K\), concavity of \(x^{K/K'}\) gives
+\((\E 2^{-X/K'})^{K'}\le(\E 2^{-X/K})^K\) for a Bernoulli \(v\)
+bit \(X\). Also \(t_2\) increases in \(v\), so its lower bound
+follows at \(p_{\rm L}\).
+
+For \(j\le5\) use \(D_2(x\Vert q)\ge2.88(x-q)^2\) and the
+entropy bound from Section~\ref{sec:local}. Both follow from
+the second derivative in \(x\), with endpoint cases by limits.
+Given \(q\le Q_0'\) and \(s t_K\ge t'\), it suffices to minimize
+\[
+ 2.88\bigl((x-1/2)^2+2(x-Q_0')_+^2\bigr)+t'x .
+\]
+Independence of the marked triples, even in the presence of exterior
+tests, gives the following choices.
+\[
+\begin{array}{c|cc}
+ \text{case}&Q_0'&t'\\ \hline
+ (j,s)=(2,2)&.36&.186\\
+ j=1,2,\ s<j&.27\cdot.592^{j-1}&0\\
+ 3\le j\le5&.592^j&0
+\end{array}
+\]
+In all six comparisons the minimizer
+\((2.88(1+4Q_0')-t')/(6\cdot2.88)\) lies between \(Q_0'\) and
+one. Substitution gives at least \(.054j\).
+
+For \(j=6\) allow \(\eps=1\) even on an actual query.
+Tilt the miss weight by four. Nonnegativity of
+\(D_2(x\Vert4q/(1+3q))\) gives
+\[
+ D_2(x\Vert q)\ge2x-\log(1+3q).
+\]
+Use \(K D_2\ge2D_2\) and \(q\le.592^6\). The minimum of
+\(-H_2(x)+3x\) is \(-\log(9/8)\). Thus the left side of
+\eqref{eq:binary} is at least
+\[
+ 1-\log(9/8)-2\log(1+3\cdot.592^6)>6\cdot.054 .
+\]
+This completes the induction.
+\end{proof}
+
+\begin{corollary}[Exact-mode count]\label{cor:exact}
+For a maintained state at \(d=j(H)\), \(g\ge1\) and \(b_2\le4\),
+\begin{equation}\label{eq:exactmode}
+\begin{aligned}
+ \dep(\cF_d(H))\ge{}&ad+bg-\Gamma^{\fin}_U(H)-.16b_2\\
+ &-(K+1)(2+\tfrac12\log m)-T_{\fin}(\omega-w_K)_+ .
+\end{aligned}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Use the product law conditioned on \(H\) for \(Q\) and the uniform
+law on the \(d\)-layer for \(P\). Then \(P=Q(\,\cdot\mid Y=d)\),
+since all words of a given size have the same weight. We have
+\(D_2(P\Vert Q)=-\log\pi_d\) and
+\(\cH(P)=ad+bg+\log Z(H)+\log\pi_d\).
+Mark all isolated triples. Substituting \eqref{eq:finproduct} and
+Lemma~\ref{lem:mass} into \eqref{eq:tilt} proves the result.
+\end{proof}
+
+\subsection{Transfer and explicit thresholds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Use the seven slopes in \eqref{eq:slopes} with
+\(\Gamma^{\fin}_u\). A four-to-three preliminary step has zero
+change in every price and in \(X-e\). The optional center negative
+has \(\Delta g=1,\ \Delta d=0,\ e'=e\), giving drift \(k\).
+All other drift calculations in Section~\ref{sec:transfer} are
+unchanged, so the same derivative signs choose the interval required
+by Lemma~\ref{lem:finmove}. Between paid moves preliminary steps
+strictly decrease the number of four-clauses. We check for a mode
+stop before every contraction and between two shrinks. The gap
+remains nonnegative and cannot pass from positive to negative.
+The small-good argument also covers isolated four-clauses.
+
+For a starting size \(m\), the estimate \eqref{eq:exactmode} of
+Corollary~\ref{cor:exact} gives
+\[
+ \Lambda(m)=.64+(K+1)(2+\tfrac12\log m)
+                       +(m/3)(\omega-w_K)_+ ,
+\]
+since \(T_{\fin}\le m/3\) throughout. Apply \eqref{eq:roottransfer}
+and the transfer at \(d_0=\lfloor kg\rfloor\) in
+Section~\ref{sec:dense}. The rounding and terminal allowance fits
+because \(9/8+1+.64+\alpha<4\). For \(1\le g<6\),
+\(1.55g<4+3\cdot2\le E_{\fin}(g)\). This proves \eqref{eq:finite}.
+
+At \(p=p_*\) we have \(\omega=B(v)\). Applying
+\(-\ln(1-y)\ge y\) and \(1-\exp(-x)\ge x-x^2/2\) for \(0\le y<1\)
+and \(x\ge0\) gives
+\[
+ t_K\ge\frac{Kv}{\ln2}(1-2^{-1/K})
+       \ge v-\frac{v\ln2}{2K}>v-.04/K.
+\]
+Since \(B'(t)=1/(1+2^t)\le1/2\) for \(t\ge0\), the residual
+\((\omega-w_K)_+\) is at most \(.02/K\).
+Taking \(K=\max\{2,\sqrt{g/(2+\tfrac12\log(2g))}\}\) yields
+\(E_{\fin}(g)=O(\sqrt{g\log(2g)})\). As in \eqref{eq:forms},
+this proves optimality for each fixed ratio below \(c_*\) for
+large \(d\), and gives the boundary coefficient
+\(2.977620322898<a_*+2b_*<2.977620322899\).
+
+For the smaller thresholds it is useful to increase \(p\) just
+enough to eliminate the entire residual. The two conditions are
+\begin{equation}\label{eq:thresholdfin}
+\begin{aligned}
+ (1-v+v2^{-1/K})^K&\le4(1-r^3)-1,\\
+ [1-k(c-1)]d&\ge4+(K+1)(2+\tfrac12\log(4d)).
+\end{aligned}
+\end{equation}
+The first is exactly \(w_K\ge\omega\) by taking logarithms.
+The second covers the remaining error since \(g\le2d\).
+Each row of Table~\ref{tab:fin} satisfies both at \(d_{\min}\)
+and has \(2d_{\min}[1-k(c-1)]\ln2>K+1\). Thus the left side
+of the second inequality increases faster from that point on.
+The checks in Section~\ref{sec:cert} conclude the proof.
+\end{proof}
+
+\section{Sharp structural ceilings and obstructions}\label{sec:ceilings}
+
+We now vary \(p\). For \(0<p<1/2\),
+\[
+ c(p)=1-\frac{\ln(2p)}{\ln(2r)}
+\]
+is strictly decreasing. The derivative of the quotient has the sign
+of \(p\ln(2p)+r\ln(2r)>0\), by strict convexity or divergence from
+a fair bit. We determine three ceilings for specified local proof
+requirements. They give no upper bound on unrestricted testing
+depth. Ordinary product counting with charge one and no further
+reward on a single triple would already require \(1-r^3\ge1/2\),
+giving \(c(1-2^{-1/3})=2.9157819279\ldots\).
+
+\subsection{Positive overlaps after the first contact}
+
+Fix \(0<p\le.2\), and take a positive triple with the Bernoulli
+\(p\) law conditioned on a hit, independent of an arbitrary finite
+exterior word \(e\) of law \(P\). Put \(n_1=n_1(p)\), \(n_2=n_2(p)\)
+as in Section~\ref{sec:local}. Consider finite adaptive probes
+mixing triple and exterior positions. The first contact tests one
+or two triple positions. A miss on a single position ends that
+contact by contracting the remaining pair. After a hit allow any
+number of further contacts, including tests using information from
+the first positive overlap. Exterior-only probes are allowed. At
+termination fixed bits and unmarked free positions carry just their
+ordinary weights. Intermediate credits are allowed provided they
+telescope to the prescribed endpoint comparison. It suffices to
+consider trees resolving the triple into fixed and free positions
+conditional on the exterior, or the indicated contraction.
+
+We specify two tests of a proposed reward \(w\) for the original
+mark. In both, require the comparison for every exterior law and
+every such finite tree.
 \begin{enumerate}
-\item Erase previously resolved good labels from the test. On a
-negative answer delete all tested labels from the ground set and
-the clauses. On a positive answer append the test as a clause.
-\item Fix each singleton clause's label defective, remove that label
-and all clauses it satisfies, and reduce the required count accordingly.
-Discard duplicate clauses and supersets of other clauses.
+\item \emph{Reference entropy with projected spare.}
+Use the reference split fractions. At each internal node with
+miss probability \(x\) the available gain is \(1-H_2(x)\) times
+the probability of reaching it. Add the expected contraction gain
+\(v\) per indicated pair. Indeed, conditional on a single hit in
+the pair the two orientations are equiprobable, and only a double
+saves an orientation bit. The sum must cover \(w\).
+\item \emph{Exterior entropy with variable spare.}
+For leaf \(\lambda\) at probe depth \(d_\lambda\), excluding the
+contraction, let \(R_{e\lambda}\) be the conditional triple
+probability of its compatible words given \(e\), multiplied by
+\(2^{\delta(p)}\) on a contraction. Allow any law
+\(L(\lambda\mid e)\) supported on positive cells with the exterior
+marginal \(P\) unchanged. With mutual information computed under
+\(P(e)L(\lambda\mid e)\), require
+\begin{equation}\label{eq:variational}
+ w\le\sup_L\left\{
+ \sum_{e,\lambda}P(e)L(\lambda\mid e)
+       (d_\lambda+\log R_{e\lambda})-I(e;\lambda)\right\}.
+\end{equation}
 \end{enumerate}
-A test containing a resolved defective would have been constant.
-The \emph{active labels} are the union of the remaining clauses.
-The \emph{active width} is the maximum size of this union over all
-nodes, including leaves, after the reductions. In particular we
-retain a clause even if the exact count alone would make it redundant.
-A remaining label outside the union is called fresh.
+To justify the second comparison, the largest entropy plus mean log
+weight on a finite cell of positive weights \(b_i\) is
+\(\log\sum b_i\). Subtracting the actual value gives the divergence
+from the normalized weights. Relative to the initial partition
+function, this gives the log probability of the cell. Replacing a
+contracted pair by a free spare and adding the earned test changes
+that quantity by \(\delta(p)\), as in Lemma~\ref{lem:prescribed}.
+The exterior entropy changes by
+\(\cH(e\mid\lambda)-\cH(e)=-I(e;\lambda)\).
+Thus \eqref{eq:variational} allows simultaneous optimization over
+all probe fractions at the given price.
 
-For a splitting test of size at least two involving a fresh label,
-its positive clause cannot be contained in an old one. Nor can it
-contain an old clause, since that would force the answer. Hence on
-the positive side the active union contains all old active labels
-and the fresh labels in the test. At width five this union has size
-at most five. A fresh singleton is different. It disappears immediately
-on either answer and is allowed even with five labels already active.
-
-\begin{proposition}[Active width five]\label{prop:width}
-For \(d\ge1\) and \(1\le g\le2d+3\), every tree of active width at
-most five has worst-case depth at least \(L(d,g)\).
+\begin{proposition}[Sharp three-probe ceilings]\label{prop:probes}
+For one marked triple the largest uniform reward is \(B(v)\) in
+the reference comparison and \(B(\delta(p))\) in
+\eqref{eq:variational}. With unit charge on the triple these yield
+the respective sharp local ceilings
+\[
+ c_*=2.9672750456129\ldots,\qquad c_0=2.984575189282555\ldots .
+\]
+Three adaptive probes touching the triple, followed by finite
+exterior disclosure, suffice to force both upper bounds in the
+limit of increasing disclosure length.
 \end{proposition}
 
 \begin{proof}
-We construct a function of the clause antichain and the two residual
-counts which is zero at singleton states. For every split at least
-one child will have value at least the parent's value minus one.
-The small active union allows a finite list of transition types.
-To handle unbounded counts we extend a finite table along lines of
-constant \(g-2d\), the parameter that measures distance from the
-conjectured cutoff.
+Write \(t'=v\) or \(\delta(p)\) as appropriate and
+\(x=(1+2^{t'})^{-1}\). Then \(.47<x<.5\). For the variable spare
+use \(x=(2-p)/(4-p)\), and for the projected spare use
+\(v\le1/9\) and \(2\cdot47^9<53^9\).
 
-\subsection*{States and transitions}
-
-Write a state as \((d,g,J)\), now using the residual counts, where
-\(J\) is an antichain of clauses of size at least two on their union
-of \(m\le5\) labels. The \(d+g-m\) fresh labels are interchangeable.
-Let \(\tau\) be the minimum size of a hitting set on the union and
-\(\nu\) the number of such minimum sets. Use \((\tau,\nu)=(0,1)\)
-for \(J=\varnothing\). For nonnegative counts, feasibility is
-equivalent to \(m\le d+g\) and \(\tau\le d\), since a minimum hitting
-set can be extended arbitrarily. A feasible state has one candidate
-precisely when \(g=0\) or both \(d=\tau\) and \(\nu=1\).
-Indeed, if \(d>\tau\) and \(g>0\), there are at least two choices of
-the \(d-\tau\) additional labels among \(d+g-\tau\) possibilities.
-
-Start with the empty antichain. For each encountered \(J\), take any
-subset of its \(m\) labels and add a prefix of the fresh labels of
-length at most \(5-m\). Omit empty tests and tests containing a
-clause. Reduce both answers as above. Record the transition as
+\paragraph{The three probes.}
+Let \(u_1,u_2,u_3\) denote the triple bits. The exterior supplies
+mask bits \(E,A,C\), each obtainable as the OR of a specified
+subset of exterior positions. Test \(u_1\lor E\). On a miss stop
+and contract the isolated pair. On a hit test \(u_2\lor A\), and
+only if that misses test \(u_3\lor C\). To make both continuations
+fair, set
 \[
- (u,a,b,J_0,c,0,J_1),
+ t=\frac{n_1-x}{n_1(1-x)},\qquad
+ X=\frac{1/2-tn_1}{r},\qquad Y=\frac{1/4-tn_2}{r^2}.
 \]
-where \(u\) counts the old active labels and all fresh labels used,
-and the negative and positive answers remove, respectively,
-\((a,b)\) and \((c,0)\) defectives and good labels. At \(m=5\) add
-the fresh singleton transition \((6,0,1,J,1,0,J)\).
-Identify antichains up to relabelling by sorting the multisets of
-incident clause sizes and minimizing the sorted edge list over
-permutations within equal signatures. Continue until closed under
-both answers and discard duplicate transitions at each state.
+Give the respective masks \((1,0,0),(0,0,0),(0,0,1),(0,1,1)\)
+the masses
+\begin{equation}\label{eq:masks}
+ (1-x)\left(t,\ \frac{Y}{1-n_1},\
+                   \frac{X-Y}{1-n_1},\ \frac{1-t-X}{1-n_1}\right).
+\end{equation}
+The entries of \eqref{eq:masks} sum to
+\((1-x)(1-tn_1)/(1-n_1)=1\).
+Indeed \(1/2<n_1\le2/3\), so \(0<t<.56\) by the bounds on \(x\).
+Then \(Y>0\) since \(n_2\le1/3\), and \(X<1-t\) since
+\((1-t)r+tn_1>1/2\). Finally
+\(rn_1-n_2=r^3/(1+r+r^2)\le r/3\), while
+\(r/2-1/4\ge3r/16>.56r/3\). These inequalities give \(Y<X\).
 
-The routine \texttt{width\_graph} produces \(180\) states and
-\(1\,713\) transitions, including \(160\) extra fresh singleton
-transitions. Use a transition precisely when \(u\le d+g\) and both
-children are feasible. The positive-union observation and symmetry
-of the fresh labels show that this covers every split. Conversely
-each such transition is realized by the test used to generate it.
+The first miss has probability
+\((1-x)(1-t)n_1/(1-n_1)=x\). Conditional on a first hit the mask
+masses are \(t,Y,X-Y,1-t-X\). In the first class the triple retains
+its initial law. In the other classes \(u_1=1\) and the remaining
+bits are free. Hence the conditional probability of a second miss
+is \(tn_1+rX=1/2\), and the conditional probability of two
+successive misses after the first hit is \(tn_2+r^2Y=1/4\).
 
-\subsection*{The finite table and its extension}
+After the mask is known, each positive-root terminal cell has at
+least one fixed defective and all unfixed positions are free.
+For \(E=0\) the first hit fixes \(u_1=1\). For \(E=1\) both later
+tests are unmasked. A second hit fixes \(u_2=1\), and after a
+second miss the third test fixes \(u_3=1\) or forces \(u_1=1\).
+Before disclosure, the pair \(\{u_1,u_3\}\) after a second
+miss still overlaps the first test through \(u_1\). It need not
+be an isolated pair available for contraction.
 
-For \(0\le d\le5\), \(0\le g\le20\), give infeasible states the
-sentinel \(-1\) and singleton states value zero. At every other
-state compute
+\paragraph{Realizing the disclosure by finite OR queries.}
+Choose an integer \(b'\ge3\) and put \(L_0=2^{b'}\). At each
+positive-root terminal node let the conditional mask probabilities
+there be \(a_i\). Allocate disjoint classes of binary strings of
+length \(b'\), with \(\lceil(L_0-4)a_i\rceil\) strings for class
+\(i\). Empty classes get none, and the sum is at most \(L_0\).
+Given the mask, draw a uniform string from its allocation for
+each possible node, independently across nodes, taking a dummy
+coordinate if the node is impossible for this mask. Represent the
+mask and all its strings by one exterior index, encoded by a word
+with just that position one. This index is chosen independently
+of the triple. Any subset of indices can be queried by an OR,
+so the masks and the \(b'\) bits of the string at the node actually
+reached are available by legal queries. The string reveals the
+mask and has conditional mass at most \(1/(L_0-4)\). Given the
+disclosed string the remaining exterior data are independent of
+the residual free triple bits.
+
+\paragraph{Two upper bounds.}
+For the projected spare the second and third probes, when used,
+cost no entropy deficit. The disclosure has entropy at least
+\(\log(L_0-4)\), so its deficit is at most
+\(\log(L_0/(L_0-4))\). The total gain is at most
 \[
- T_J(d,g)=\min\left\{3d,\ 1+
- \min_{\text{splits}}\max\bigl\{
- T_{J_0}(d-a,g-b),\ T_{J_1}(d-c,g)\bigr\}\right\}.
+ 1-H_2(x)+xv+\log(L_0/(L_0-4)).
 \]
-The cap \(3d\) can only weaken a lower bound. A nontrivial state
-always permits a splitting singleton. Compute in increasing \(d\),
-then increasing \(g\). The negative side has \(b\ge1\). The only
-dependency at unchanged counts is a positive side with \(c=0\).
-Within each pair of counts use increasing order of the number of
-five-bit assignments satisfying \(J\), counting unused positions as
-unrestricted. This number decreases strictly on such a positive
-edge. Setting exactly the queried positions to zero and all others
-to one satisfied the old clauses and violates the new clause.
-Discarding supersets and renaming the union preserve the five-bit
-count. The program checks this order on every edge.
+Letting \(b'\) grow proves \(w\le B(v)\).
 
-For feasible states extend the table by
-\begin{equation}\label{eq:width}
- B_J(d,g)=
- \begin{cases}
- T_J(d,\min\{20,g\}) & d\le5,\\
- 0 & d>5,\ g=0,\\
- d+g-1 & d>5,\ g>0,\ g-2d\le-8,\\
- 3(d-5)+T_J(5,\min\{20,10+g-2d\}) & \text{otherwise}.
- \end{cases}
+For the variable spare, condition on \(\lambda\) in
+\eqref{eq:variational}. Mutual information is the average divergence
+of the exterior posterior from \(P\). For a posterior \(\nu\),
+\[
+ \sum_e\nu(e)\log R_{e\lambda}-D_2(\nu\Vert P)
+ \le \log\sum_e P(e)R_{e\lambda}
+\]
+by comparison with the law proportional to \(P(e)R_{e\lambda}\).
+Consequently the supremum is at most
+\begin{equation}\label{eq:columns}
+ \max_\lambda\log\left(2^{d_\lambda}\sum_e P(e)R_{e\lambda}\right).
 \end{equation}
-In the last line the second table index is at least three. Give
-infeasible states, including those with a negative count, value
-\(-1\). On \(0\le d\le12,\ 0\le g\le48\),
-\texttt{width\_check} checks the feasibility and leaf values and
-\(0<B_J(d,g)<d+g\) at every feasible nonleaf. It checks
-\(B_{\varnothing}(d,g)=L(d,g)\) for \(d\ge1\) and \(1\le g\le2d+3\)
-in this rectangle. It verifies all \(852\,699\) applicable instances of the Bellman inequality
-\begin{equation}\label{eq:bellman}
- B_J(d,g)\le1+\max\{B_{J_0}(d-a,g-b),\ B_{J_1}(d-c,g)\}.
-\end{equation}
+Before disclosure the four quantities inside the logarithm are
+\[
+ 2x2^{\delta(p)},\qquad 4(1-x)/2,\qquad
+ 8(1-x)/4,\qquad 8(1-x)/4 .
+\]
+For \(x=(2-p)/(4-p)\) all equal \(2^{B(\delta(p))}=4/(4-p)\).
+The disclosure multiplies each positive-root bound by at most
+\(L_0/(L_0-4)\). Letting \(b'\) grow gives \(w\le B(\delta(p))\).
+At \(b'=14\) this extra factor is already below \(1000/999\).
 
-\subsection*{Why the rectangle suffices}
+\paragraph{Sharpness.}
+At a first contact on one position the inequality
+\(1-H_2(x)+xt'\ge B(t')\) holds for every miss probability.
+For two tested positions \(x\le1/3\) and even
+\(1-H_2(1/3)\ge2.88/36>B(\delta(.2))\).
+Here \(v\le\delta(p)\), as follows by expanding
+\(\delta(p)-v=D_2(v\Vert p)\). A whole triple cannot split.
+Exterior-only probes contribute nonnegative entropy deficits.
+For \eqref{eq:variational} choose the reference transcript conditional
+on the exterior. The expected log cell probability before the
+contraction multiplier is then \(-\cH(\lambda\mid e)\), so after
+subtracting \(I(e;\lambda)\) the total becomes expected probe
+depth less \(\cH(\lambda)\), plus the expected contraction gain.
+By the chain rule all later probes have nonnegative contributions.
+Thus releasing the mark at first contact attains the stated uniform
+lower bounds in both comparisons.
 
-Every transition needs \(u\le6\) labels, removes at most five labels
-on either answer, and changes \(s=g-2d\) by \(2a-b\) or \(2c\),
-both in \([-5,10]\). We check all cases outside the rectangle.
-
-\smallskip\noindent
-\emph{First, \(d\le12\) and \(g>48\).}
-Replace \(g\) by \(48\). There are enough labels for all moves,
-and feasibility depends only on the unchanged defective counts and
-hitting numbers. Each feasible child in the comparison has at least
-\(43\) good labels. The first line of \eqref{eq:width} uses its cap
-of \(20\) whenever applicable. For counts above five defectives,
-the difference \(s\) is at least \(43-24=19\) even in a child, so
-the last line also uses its cap. The parent and child values are
-unchanged, as are the singleton conditions. The required root range
-for these \(d\) lies inside the original rectangle.
-
-\smallskip\noindent
-\emph{Second, \(d>12\) and \(s\ge-18\).}
-Compare with \((12,24+s)\), applying the first case there if necessary.
-This comparison parent has at least six good labels. Each child has
-at least seven defectives and at least one good label. Thus the
-same splits are feasible, and none of these states is a singleton.
-In passing to the original counts, \(s\) and each corresponding
-child's difference are preserved. In either of the last two lines
-of \eqref{eq:width} every value increases by \(3(d-12)\).
-This common increment preserves \eqref{eq:bellman}. For the empty
-antichain in the required range \(s\le3\), the pieces of \(L\)
-give exactly the same increment.
-
-\smallskip\noindent
-\emph{Third, \(d>12\), \(s<-18\) and \(g>0\).}
-Compare with \((12,\min\{g,6\})\). Both parent differences are at
-most \(-18\), so both parents and all children with positive good
-count have difference at most \(-8\) and use the dense value in
-\eqref{eq:width}. All defective counts in the comparison are at
-least seven. If \(g>6\), reducing it to six leaves enough good
-labels for every move and at least one in every child. If \(g\le6\)
-it is unchanged. Hence split feasibility is preserved, and a child
-has zero good labels in one problem precisely when it does in the
-other. Such a child has value zero in both and cannot witness
-\eqref{eq:bellman} for the comparison parent, whose value is at
-least \(12\). For every other child and its parent the increase is
-the common difference \(d+g-12-\min\{g,6\}\) of the total counts.
-The inequality therefore transfers. At the empty antichain the
-value is \(d+g-1=L(d,g)\).
-
-The remaining case \(g=0\) is a leaf. This proves the leaf conditions
-and \eqref{eq:bellman} everywhere, together with the required root
-values. Induction on the depth of a proposed tree, following a child
-that witnesses \eqref{eq:bellman}, proves the proposition.
+A unit charge requires \(w\ge\omega\). The two equalities
+\(\omega=B(v)\) and \(\omega=B(\delta(p))\) reduce respectively to
+\(4(1-r^3)=1+2^{-v}\) and \(2(1-r^3)=1-p/4\).
+Monotonicity of \(c(p)\) proves the two ceilings. In the projected
+case \(t_K\le v\) and \(t_K\to v\), so for every
+\(p_*<p\le p_7\) a finite \(K\) gives full compensation. In the
+variable case the error terms of Sections~\ref{sec:count}--\ref{sec:transfer}
+are sublinear at \(p_0\).
 \end{proof}
 
-Combining Propositions~\ref{prop:disjoint} and~\ref{prop:width} with
-the tests of Section~\ref{sec:disjoint} proves Theorem~\ref{thm:cutoff}.
+The quantifier over exterior laws is essential. The construction
+tests a local requirement on all finite sources. It does not assert
+that a prescribed testing layer can realize every such source.
 
-\section{Independent computations and scope of verification}\label{sec:checks}
+\subsection{The golden point, initial debits and a crossing example}
 
-The accompanying \texttt{verify.py} uses Python standard-library
-integers and rational arithmetic. It generates the finite cases from
-the block table and the definitions of the transitions. The local
-inequalities of Lemmas~\ref{lem:small} and~\ref{lem:large}, the
-numerical comparisons of Lemmas~\ref{lem:free} and~\ref{lem:aux} and
-Section~\ref{sec:transfer}, and the finite table and inequalities of
-Proposition~\ref{prop:width} are checked in this way. The arguments
-for exchangeability, contraction, the large-test partition, induction
-on arbitrary trees and extension beyond the rectangle are analytic.
-The disjoint-pool argument proves its comparisons for all counts
-directly. The program also tests them on \(0\le D\le7,\ 1\le h\le23\).
-The computations below provide independent checks of parts of the
-argument.
+Let \(p_g=(3-\sqrt5)/4\). Then \(8p_g(1-p_g)^2=1\), so
+\(a+2b=3\) and \(c(p_g)=3\). At this value
+\(2p_g+4p_g(1-p_g)=1\) and \(V_3=4p_g\) by \eqref{eq:path}.
+The finite-threshold prices fail on two concrete cuts. Deleting
+the shared center of two triples with four pendant pairs costs
+\((3-1/8)\alpha>1\). Join two triples by a path of length two,
+with two pendant pairs at each triple. Fix an endpoint of the
+joining path defective. The two exposed ends, one new free end,
+and one newly short triple give cost \((5/2+1/3)\alpha>1\).
 
-\subsection*{Unrestricted small instances}
+At the same point the single-triple quantities are
+\[
+\begin{aligned}
+ \omega&=.087759427110\ldots,\\
+ B(v)&=.051820925679\ldots,\\
+ B(\delta(p_g))&=.070581275331\ldots .
+\end{aligned}
+\]
+The respective gaps are \(.0359385014\ldots\) and
+\(.017178151779\ldots\). Even disclosure with \(b'=14\) in
+Proposition~\ref{prop:probes} leaves a shortfall, since
+\(\log(1000/999)<.002\). With one fresh Bernoulli bit in the
+first test the reference gain satisfies
+\(1-H_2(rn_1)+vrn_1<.051825\).
+Testing one member of each of two independent triples gives
+\(1-H_2(n_1^2)+2vn_1^2<.138<2\omega\).
 
-For each entry in the two depth columns, \texttt{minimax\_small}
-accepts the stated depth and rejects the preceding integer.
+Suppose the initial charge is \(1+\tau\) per isolated triple and
+each residual free triple label, including a spare, may have
+terminal credit at most \(f\ge0\). Give the initial exterior no
+credit. There are at most two such labels per terminal cell,
+so \eqref{eq:columns} gives
+\[
+ \tau+2f\ge\omega-B(\delta(p)).
+\]
+In particular, at \(p=p_g\) this requires
+\(\tau+2f\ge\omega-B(\delta(p_g))>.01717815\).
+For a separate proposed payment, debit every free label initially
+by \(\eta\ge0\) and allow no further terminal bonus. A fresh
+positive triple can then cost at most \(1+3\eta\), so
+\(\tau\le3\eta\). At \(n=3d\) the initial value requires
+\(a+2b-3\eta\ge3\). For \(p_g<p\le.2\) this fails since
+\(pr^2\) increases there. For \(p\le p_g\),
+\[
+\begin{aligned}
+ \omega-B(\delta(p))>a+2b-3
+ &\ \Longleftrightarrow\ (4-p)pr^2>1-r^3\\
+ &\ \Longleftrightarrow\ r^3+2r^2-r-1>0.
+\end{aligned}
+\]
+The polynomial is positive at \(.809\) and increasing thereafter,
+while \(1-p_g>.809\). Thus these requirements on \(\tau,\eta\)
+are incompatible. This rules out the specified payment scheme.
+
+\paragraph{A crossing tree on 27 supports.}
+Take disjoint positive triples \((a_1,a_2,a_3)\),
+\((b_1,b_2,b_3)\), \((c_1,c_2,c_3)\) with exactly three defectives.
+Represent the word by the three indices of its ones. Four tests
+have only sixteen leaves. The following tree attains height five.
+
+First test \(\{a_1,b_1\}\). On a miss, singletons \(a_2,b_2\)
+settle the first two indices and at most two more queries settle
+the third. On a hit test \(\{a_2,c_1\}\).
+\begin{enumerate}
+\item If the second test misses, the first two indices are
+\((1,1),(1,2),(1,3),(3,1)\). Test \(b_1\), then \(a_1\) if it
+hits or \(b_2\) if it misses. This resolves the first two indices.
+Testing \(c_2\) distinguishes the two remaining choices.
+\item If the second test hits, test \(a_1\). Its hit forces \(c_1\)
+and leaves just the second index, settled in at most two tests.
+Its miss forces \(b_1\). Test \(c_1\). If present, \(a_2\) settles
+the first index. If absent, \(a_2\) is forced and \(c_2\) settles
+the third.
+\end{enumerate}
+Hence the exact depth is five. Charging two future tests
+unconditionally per occupied triple would give six. This restricted
+example has nine labels and three defectives, distinct from the
+unrestricted question at \((9,27)\).
+
+\subsection{A sharp ceiling without a neighboring-triple charge}
+
+Consider the following class of sparse-endpoint charges on multisets
+of pairs and triples of maximum degree two. Allow one unit per
+clause and arbitrary nonnegative extras on pair paths according to
+length and number of ends in triples, on pair cycles, and on triples
+having all three positions in pairs. Allow no other extras. Contract
+isolated pairs immediately. Require \(-\log Z(H)\) to be covered
+by the charge at least when no isolated pair or isolated triple
+occurs. For a splitting query before stopping, require cost at most
+one at \(A_U=a,\ B_U=b\), after crediting contractions. Allowed
+responses are a negative on the whole query with forced substitutions,
+fixing any one tested position defective, or imposing a positive
+subset by a clause within the degree and size bounds. A positive
+pair within a triple may replace the triple. One may also allow
+the isolated four-clauses of Section~\ref{sec:finite}. No further
+deletion or restriction is part of these moves.
+
+\begin{proposition}[Path and single-triple charges]\label{prop:path}
+In this class the sharp supremum of \(c(p)\) is attained at
+\(p_7=2^{-7/3}\) and equals
+\[
+ c(p_7)=2.9581661820\ldots .
+\]
+The necessity holds even if the move condition is imposed only
+on splitting queries with arbitrarily many free labels and a large
+positive mode gap.
+\end{proposition}
+
+\begin{proof}
+Suppose \(p<p_7\), so \(\alpha>1/3\) and
+\(\alpha+b=-\log(pr)-2>.65\), the latter by evaluation at \(p_7\)
+and monotonicity. Let \(x\) be the extra on a one-edge path with
+one end in a triple and \(y\) that on a three-edge path with both
+ends free. Such a three-edge path has three size-two covers, four
+size-three covers and one full cover, of total probability
+\(3p^2r^2+4p^3r+p^4=3p^2-2p^3\). Hence
+\[
+ y\ge-\log\bigl(8(3p^2-2p^3)\bigr)>.28 .
+\]
+The last inequality holds already at \(p_7\).
+When a pair is immediately contracted, its effective price is
+\(a-1=1+\alpha\), since one defective is removed and one test
+earned. Thus a newly isolated pair contributes an effective extra
+\(\alpha\) above its clause unit.
+
+Test one member of each of two disjoint isolated triples.
+Fixing one costs \(a-1>1\). A negative shrinks both to isolated
+pairs at net cost \(2b+2\alpha>1\). Adding the joining pair is
+the only remaining move. It uses the full unit, so a one-edge
+path with both ends in triples must have zero extra.
+
+Now take two triples sharing a center and connect each of the four
+other positions by a single pair to its own new triple, otherwise
+unoccupied. The whole component has zero extra. Make many disjoint
+copies and test all their centers together. Each center has degree
+two, precluding an added clause. A negative replaces both central
+triples in each copy by pairs. The clause count is unchanged, no
+isolated pair appears, and extras are nonnegative. This costs at
+least \(b>0\) per copy. With sufficiently many copies a center must
+therefore be fixed defective. The four connecting edges then have
+one free end each, giving
+\[
+ \alpha+4x\le1 .
+\]
+
+Repeat with four pendant pairs in place of the four connections.
+A negative produces two free three-edge paths in each copy, for
+cost per copy at least
+\[
+ b+2y-4x\ge b+2y+\alpha-1>0 .
+\]
+Again a center must be fixed for sufficiently many copies. The four
+pendant pairs become isolated, so \(\alpha+4\alpha-4x\le1\).
+Adding the two necessary inequalities gives \(6\alpha\le2\), a
+contradiction. To realize the queries on exact layers, fix the
+number of copies first and append \(m'\) free labels. Both a hit
+and a miss can be completed at total size near one third of the
+enlarged ground set for large \(m'\). The conditional size law
+is a mixture of shifts of \(\operatorname{Bin}(m',p)\) by at most
+the fixed number of gadget labels. Beyond the largest shifted mode
+all summands are nonincreasing, so the least mode is at most
+\((m'+1)p+O(1)\). The gap tends to infinity.
+
+At \(p=p_7\) take \(R_{\fin}\) with coefficient zero on \(D_{\fin}\).
+Here \(\alpha=1/3\) and the two center inequalities hold with
+\(x=\alpha/2=1/6\). The deletion of two triples now costs at most
+\(3\alpha=1\). All other deletion estimates in
+Lemma~\ref{lem:finmove} already ignored lost neighboring charges.
+The shrink and addition bounds still apply, with only the
+short-triple case needed to trigger a double shrink.
+Lemma~\ref{lem:finproduct} did not use the neighboring charge.
+Finally \(K=2\) satisfies the first inequality of
+\eqref{eq:thresholdfin} at \(p_7\), so \(w=\omega\) in
+Lemma~\ref{lem:tilt}. This proves attainability.
+\end{proof}
+
+\subsection{Sublinear-width protocols up to \texorpdfstring{\(3d\)}{3d}}\label{sec:width}
+
+We now prove Theorem~\ref{thm:width}. The proof pairs the structural
+adversary of Section~\ref{sec:prices} on a central price range with a
+Kraft weight adversary outside that range, then smooths a balance
+functional over chunks of newly seen labels.
+
+\begin{proof}[Proof of Theorem~\ref{thm:width}]
+First suppose \(g\le d\). We verify by induction on \(d+g\) that
+\(M(d,d+g)\ge d+g-1\) for all \(1\le g\le d\). The base \(g=1\) requires
+\(d\) tests since only singletons split. For \(g\ge2\), answer a
+singleton first test negatively (leaving \(d\ge g-1\)). For a larger
+first test impose a positive pair inside it and contract by
+Lemma~\ref{lem:pair}, earning two tests and leaving \((d-1,g)\). If
+\(d>g\) apply induction directly; if \(d=g\) fix one good label to
+reach \((d-1,g-1)\), which needs at least \(2g-3\) tests, so
+\(2+(2g-3)=2g-1=d+g-1\). Thus Theorem~\ref{thm:width} holds with
+additive error one whenever \(g\le d\).
+
+Assume now that \(1\le\theta=g/d\le2\). We may assume \(w\le n\), since
+otherwise \(n-O(n^{2/3}w^{1/3})\) is nonpositive for a suitable
+absolute constant. Consider any finite segment of the protocol starting
+from a state in which all previously touched labels have been privately
+fixed by the adversary to a compatible assignment, and both remaining
+inventories of untouched defectives and untouched good labels exceed
+the total number of newly touched labels \(m_{\mathrm{new}}\) that
+appear during the segment. Fix any price \(u\in[-1,\theta]\) and set
+\(A_u(\theta)=1+u\), \(B_u(\theta)=1-u/\theta\). We claim that the
+adversary can answer all \(t\) queries of the segment so that some
+compatible assignment to the newly touched labels with \(D\) ones and
+\(G\) zeros satisfies
+\begin{equation}\label{eq:chunk}
+ t\ge A_u(\theta)D+B_u(\theta)G-3w .
+\end{equation}
+
+Observe first that any query containing an old label fixed to one is
+answered positively immediately without constraining any new labels,
+and any old label fixed to zero is erased from the query. Because both
+untouched inventories exceed \(m_{\mathrm{new}}\), every assignment to
+the newly touched labels extends to a valid \(d\)-subset of \([n]\), so
+the tester's knowledge of \(d\) imposes no additional restriction on the
+segment. At the final query of the segment, every new label left
+undetermined after that query was either previously touched and
+undetermined before the query or newly touched in it; hence at most
+\(w\) new labels remain undetermined at segment end.
+
+\emph{Case 1: \(0\le u\le7/5\).} Since \(\theta\le2\) and \(u\ge0\), we
+have \(B_u(\theta)\le B_u(2)=1-u/2\), so it suffices to prove
+\eqref{eq:chunk} at \(\theta=2\). Apply the structural adversary of
+Lemma~\ref{lem:move} on the newly touched labels with \(k=1/2\),
+\(\sigma=\ell=\chi=0\) and \(\gamma=1/2\), without contracting isolated
+pairs: erase any label already fixed to zero, answer positively whenever
+a query contains a label already fixed to one or an entire maintained
+clause of \(H\), answer negatively if the reduced query becomes empty
+(none of these forced answers modifies \(H\) or consumes potential), and
+whenever a remaining query touches an isolated pair, fix a tested member
+defective at cost \(A_u(2)-u=1\). For \(1\le u\le7/5\), writing
+\(z=u-1\in[0,2/5]\), we have \(B_u(2)=(1-z)/2\) and every move bound of
+Lemma~\ref{lem:move} holds explicitly:
+\[
+ z(3-\gamma)=\tfrac52 z\le1,\quad
+ z(\tfrac52+\sigma-2\ell)=\tfrac52 z\le1,\quad
+ z(2+2\sigma)=2z\le1,
+\]
+\[
+ \tfrac32 z+B_u(2)=\tfrac12+z\le1,\qquad
+ 2B_u(2)+z(1+\ell)=1 .
+\]
+For \(0\le u\le1\), the lower-interval rule of Lemma~\ref{lem:move}
+likewise has cost at most one per query. Summing over the \(t\) queries
+from the empty clause system \(H=\varnothing\) and dropping the
+nonnegative terminal charge \(\Gamma_u(H)\ge0\) yields
+\(t\ge A_u(2)D_{\mathrm{fix}}+B_u(2)G_{\mathrm{fix}}\) for the labels
+fixed during the segment. Every remaining label in the maintained
+clauses \(H\) can take either value while hitting every clause of \(H\)
+(since every clause has size at least two, both the all-ones word and
+the word with just that bit zero hit \(H\)), and every unfixed free new
+label can likewise take either value without altering any answer in the
+segment. All such unfixed new labels are therefore undetermined by the
+transcript and \(d\), so at most \(w\) of them exist. Completing them
+to any assignment compatible with \(H\) adds at most
+\(w\max(A_u(2),B_u(2))\le3w\) to \(A_u(2)D+B_u(2)G\), proving
+\eqref{eq:chunk}.
+
+\emph{Case 2: \(-1\le u<0\) or \(7/5<u\le\theta\).} We check that
+\(f_\theta(u)=2^{-A_u(\theta)}+2^{-B_u(\theta)}\ge1\). For \(u<0\),
+\(f_\theta\) is strictly convex with \(f_\theta(0)=1\) and
+\(f_\theta'(0)=\tfrac12(1/\theta-1)\ln2\le0\) since \(\theta\ge1\), so
+\(f_\theta(u)\ge1\). For \(7/5<u\le\theta\le2\), we have
+\(f_\theta(u)\ge f_2(u)=2^{-(1+u)}+2^{-(1-u/2)}\). At \(u=7/5\),
+\(2^{12}\cdot7^5=68\,841\,472<69\,343\,957=37^5\) gives
+\(2^{-12/5}>7/37\), while
+\(8\cdot43^{10}=172\,891\,858\,506\,273\,992
+ <174\,887\,470\,365\,513\,049=53^{10}\) gives \(2^{-3/10}>43/53\);
+hence \(f_2(7/5)>7/37+43/53=1962/1961>1\). Moreover \(5^5=3125<2^{12}\)
+gives \(2^{-12/5}<1/5\), so
+\(f_2'(7/5)=(\tfrac12\cdot2^{-3/10}-2^{-12/5})\ln2
+ >(\tfrac{43}{106}-\tfrac15)\ln2>0\). By convexity, \(f_2(u)>1\) for
+all \(u\ge7/5\).
+
+Now assign each surviving word \(x\) on the newly touched labels of the
+segment weight \(2^{-A_u(\theta)|x|_1-B_u(\theta)|x|_0}\). Introducing
+a new label multiplies the total weight of surviving words by
+\(f_\theta(u)\ge1\). At each query, answering with the heavier side
+(or positively if it hits a fixed old defective) drops the total weight
+by at most a factor of two, leaving total weight at least \(2^{-t}\).
+Since at most \(w\) new labels remain undetermined at segment end, at
+most \(2^w\) words on the new labels survive. Some surviving word
+therefore has weight at least \(2^{-t-w}\), giving
+\(t\ge A_u(\theta)D+B_u(\theta)G-w\ge A_u(\theta)D+B_u(\theta)G-3w\),
+which proves \eqref{eq:chunk}.
+
+We assemble the full path by chunks. Set
+\(l=\lceil n^{1/3}w^{2/3}\rceil\ge w\) and \(\rho=\sqrt{nl}\). Maintain
+the cumulative assigned counts \(D,G\) across completed chunks, put
+\(X=D-G/\theta\), and define the smoothed potential
+\[
+ \psi_\rho(X)=\frac{\theta-1}{2}X+\frac{\theta+1}{2}\sqrt{X^2+\rho^2}.
+\]
+Then \(\psi_\rho(X)\ge\max(\theta X,-X)\),
+\(\psi_\rho'(X)\in(-1,\theta)\), and
+\(0<\psi_\rho''(X)=\frac{\theta+1}{2}\rho^2(X^2+\rho^2)^{-3/2}
+ \le\frac{3}{2\rho}\).
+While both remaining inventories \(d-D\) and \(g-G\) exceed \(l+w\),
+start a new chunk with price \(u=\psi_\rho'(X)\in(-1,\theta)\) and end
+it as soon as at least \(l\) new labels have been touched. Because each
+query introduces at most \(w\) new labels, the chunk touches
+\(m_{\mathrm{new}}\le(l-1)+w<l+w\) new labels, so both remaining
+inventories remain strictly positive throughout; in particular the
+protocol cannot reach a leaf before the chunk ends (nor can it query
+only old labels forever while remaining finite). By \eqref{eq:chunk} we
+privately fix the new labels of the chunk to a consistent assignment
+with increments \(\Delta D,\Delta G\) satisfying
+\(\Delta D+\Delta G=m_{\mathrm{new}}<l+w\). Writing
+\(\Delta X=\Delta D-\Delta G/\theta\), we have \(|\Delta X|\le l+w\)
+since \(\theta\ge1\). Taylor's theorem gives
+\[
+ \Delta\bigl(D+G+\psi_\rho(X)\bigr)
+ \le A_u(\theta)\Delta D+B_u(\theta)\Delta G+\frac{3(l+w)^2}{4\rho}
+ \le t_{\mathrm{chunk}}+3w+\frac{3(l+w)^2}{4\rho}.
+\]
+Each completed chunk consumes at least \(l\) labels, so there are at
+most \(n/l\) chunks. When the loop terminates, either \(d-D\le l+w\) or
+\(g-G\le l+w\), whence
+\[
+ D+G+\psi_\rho(X)\ge\max\bigl((1+\theta)D,\ (1+1/\theta)G\bigr)
+ \ge n-3(l+w).
+\]
+Completing the untouched labels arbitrarily to \(d\) total defectives
+reaches a valid leaf whose depth is at least
+\[
+ n-3(l+w)-\psi_\rho(0)-\frac{n}{l}\left(3w+\frac{3(l+w)^2}{4\rho}\right).
+\]
+Since \(\psi_\rho(0)=\tfrac{\theta+1}{2}\rho\le\tfrac32\rho\) and
+\(w\le l\le n\), substituting \(l=\lceil n^{1/3}w^{2/3}\rceil\) and
+\(\rho=\sqrt{nl}\) bounds every subtracted term by \(O(n^{2/3}w^{1/3})\).
+\end{proof}
+
+\section{Exact finite certificates and scope of verification}\label{sec:cert}
+
+The companion programs \texttt{verify\_hhw\_29846.py} and
+\texttt{verify\_hhw\_finite\_thresholds.py} are standalone Python
+programs for Python 3.9 or later, using only the standard library.
+They use integer arithmetic and rational fractions. All terminating
+decimals in the finite inequalities denote exact rationals.
+
+\subsection{Reproducible interval bounds}
+
+Extract an integral power of two from a positive rational so the
+remaining factor is \(x\in[1,2]\). With \(t=(x-1)/(x+1)\), integrate
+\(2/(1-u^2)\) from zero to \(t\). Bounding the remaining geometric
+series by \(2u^{80}/(1-t^2)\) gives
+\[
+ 0\le\ln x-2\sum_{i=0}^{39}\frac{t^{2i+1}}{2i+1}
+       \le\frac{2t^{81}}{81(1-t^2)}.
+\]
+Divide outwards by the bounds for \(\ln2\), round outwards to a
+grid of step \(10^{-31}\) and restore the exponent. For \(p_0\)
+use signs of the cubic in \eqref{eq:root}. For \(p_*\) bracket
+the zero of \(\log(4(1-r^3)-1)+v\) where the argument is positive,
+and for \(p_7\) use \(128p_7^3=1\). To check
+\eqref{eq:thresholdfin} at the listed integer \(K\)'s, certify a
+rational upper bound \(y\) on \(2^{-1/K}\) by \(2y^K>1\).
+Substitute it for \(2^{-1/K}\) and round upward at each multiplication
+in repeated squaring. The same check at a rational lower endpoint
+for \(p_7\) suffices for Proposition~\ref{prop:path}, since the left
+side decreases and the right side increases in \(p\).
+
+For the two derivative bounds after \eqref{eq:dual}, divide
+\([0,1]\) into 1000 intervals of length \(.001\). All breakpoints
+are grid points. With \(\nu=(1-q)/(2-q)\), the ordinary derivatives are
+\[
+\begin{aligned}
+ m_T'(q)&=\frac{9-6q}{(3-3q+q^2)^2},\\
+ m_S'(q)&=\frac{6}{(2-q)^2(1-\nu^3)}
+          -\frac{9q\nu^2}{(2-q)^3(1-\nu^3)^2}.
+\end{aligned}
+\]
+Enclose each factor by its endpoint range. For the polynomial
+pieces of \(W_A\) add the corresponding part of
+\[
+ (\ln2)\bigl((1-2q)W_A'(q)+q(1-q)W_A''(q)\bigr).
+\]
+The logarithmic term of \(W_T\) contributes
+\((1-2q)/(4-q)+q(1-q)/(4-q)^2\) separately. On each grid interval
+the polynomial second derivatives are constant, so interval
+multiplication with endpoint bounds suffices. This verifies
+\(1\le M_A'\le10\). The comparisons at \(.027,.04,.88,.85\)
+use the same formulas before differentiation.
+
+For the upper bounds in \eqref{eq:local} on \([L,H']\), put
+\(x=H'/4\) and use
+\[
+ -\log(1-x)\le
+ \frac{\sum_{i=1}^7x^i/i+x^8/(8(1-x))}{\ln2}.
+\]
+Bound \(q(1-q)\) above by \(H'(1-L)\), and subtract the minimum
+of each squared positive part on the interval with its stated
+coefficient. The same bounds on the unextended grid give the
+nonpositive tails. In the local product tables, enumerate unordered
+triples of rows with repetition and the separate return rows.
+Multiplying out the rational factors in \eqref{eq:ports} or its
+joint-return counterpart gives integer comparisons after clearing
+denominators. Bounds on the extra powers of two use either logarithms
+or integer powers.
+
+\subsection{Coverage of the two certificates}
+
+Both programs enumerate \(10{,}457\) simple clause families of
+maximum degree at most two on one through five labels, including
+singleton and larger clauses. Deleting each clause in turn gives
+\(42{,}075\) comparisons for a single addition. They check
+log-concavity, interlacing and, at \(p=.197\), mode mass and
+mode shifts. Both also enumerate \(1{,}288\) multisets of pairs
+and triples without isolated pairs on these sizes. The \(21{,}073\)
+nonempty queries containing no whole old clause exercise seven
+response types at the two endpoints of the enlarged upper price
+interval. Some of these queries can be constant on particular
+layers. Both programs check six four-arm configurations and further
+cuts, cycles and joins.
+
+For the three occupied triples, both search the \(511\) nonempty
+masks on nine labels. At height \(h\) they discard constant queries
+and any split with a child larger than \(2^{h-1}\), then recurse
+on both children, accepting singletons immediately. With consecutive
+bits for each triple the height-five tree starts at mask \(9\).
+Both programs replay all 27 supports. This checks the depth of
+the restricted family in Section~\ref{sec:ceilings}.
+
+The first program checks the marked polynomials and shifts, both
+price derivatives on 1000 intervals, \(25{,}000\) multi-component
+inequalities, \(282+44=326\) local products, the two probe ceilings,
+28 rational mask trees with finite disclosure codes, and all 11
+thresholds of Table~\ref{tab:main}. The mask examples check cell
+contents and continuation masses. The continuum of exterior laws
+is handled in Proposition~\ref{prop:probes}. The second program
+checks the degree counterexamples, the double-tilt estimates for
+one through six touched triples, \(119+32=151\) local products,
+the path-charge ceiling and its equality case, the golden-point
+test and all 10 thresholds of Table~\ref{tab:fin}.
+
+The programs reject 25 and 16 deliberate corruptions, respectively,
+including changes to inequalities, parameters and trees. Each
+reports four zero syntax counts for assertions, true division,
+floating or complex literals, and calls to the excluded conversion
+or dynamic execution functions. The recorded ordinary and optimized
+runs have identical standard output for each program, ending in
+\texttt{PASS}. The corresponding SHA-256 digests, in the same order,
+are
 \begin{center}
-\begin{tabular}{@{}rrrrr@{}}
-\toprule
-\(d\) & \(\binom{3d}{d}\) & \(M(d,3d)\) &
-\(\binom{3d+1}{d}\) & \(M(d,3d+1)\)\\
-\midrule
-1 & 3 & 2 & 4 & 2\\
-2 & 15 & 5 & 21 & 5\\
-3 & 84 & 8 & 120 & 8\\
-4 & 495 & 11 & 715 & 11\\
-\bottomrule
-\end{tabular}
+\small\ttfamily
+7602735bb58c58588fffccf3572be8cc96b0805fabfb95f2cc636216e0f912ad\\
+bbdfe79fc9ff94bb57f19d8f0df844fec2830d736a4cf7d0466ad45c9c8b3f99
 \end{center}
 
-Represent a family literally as a bit set of supports. A singleton
-succeeds, and more than \(2^h\) candidates cannot be distinguished
-in \(h\) tests. For any other nonleaf, a budget \(h\) succeeds
-precisely when a splitting query has both children solvable with
-budget \(h-1\).
-
-Labels with the same incidence vector in the tests so far are
-exchangeable. It suffices to take a prefix of each such class and
-generate their unions by adding labels in increasing order. If
-adding a label leaves the negative child unchanged, that label has
-no effect in any further enlargement. The same holds for the other
-unused members of its class by symmetry. If the positive child
-already fails, the positive child of every enlargement contains it
-and must also fail. These observations justify the pruning without
-assuming that a best test balances the children.
-
-Separately, \texttt{check\_isolated\_pairs} enumerates increasing
-events on zero through four exterior bits. To add a bit, choose two
-increasing sections, the zero section contained in the one section.
-For each event on \(m\) bits and \(1\le d\le m+1\) with nonempty
-pair family, it computes both minimax depths by direct search over
-subsets, using neither orbit reduction nor the pair identity. The
-\(602\) comparisons all give the equality of Lemma~\ref{lem:pair}.
-
-\subsection*{A separate disjoint-pool search}
-
-The recursion \texttt{nested\_search} permits fresh pools of sizes
-one through five, any number of occupied triples, and at most one
-occupied pool of size four or five. It may interleave these searches
-and resolves every newly occupied pair immediately by a singleton.
-Proposition~\ref{prop:disjoint} allows arbitrarily many pools of
-every size.
-Write \(C(n,d,t,a)\) for the minimum worst-case cost with \(t\)
-triples, \(a\in\{0,4,5\}\) labels in the other occupied pool, and
-\(n-3t-a\) free labels. The recursion ignores infeasible answers and
-stops when all remaining labels have the same status.
-
-For a split of \(k\) labels from an occupied pool of size \(s\), a
-positive answer leaves a \(k\)-pool and releases the rest. A negative
-answer deletes \(k\) labels and leaves an \((s-k)\)-pool. An occupied
-singleton removes one defective.
-
-Suppose \(m\) labels remain, including a newly occupied pair, and
-\(t,a\) describe the other pools. Feasibility requires
-\(1+t+\mathbf 1_{\{a\ne0\}}\le d\le m\). If \(d=m\) the cost is zero.
-Otherwise the search tests one member of the pair and evaluates
-\[
- 1+\max\{C(m-1,d-1,t,a),\ C(m-2,d-1,t,a)\}.
-\]
-If the tested member is defective, its mate becomes free. If it is
-good, the mate is defective and both labels leave the ground set.
-The recursion minimizes one plus the larger child cost over all
-allowed tests.
-
-At \(3d,3d+1,3d+2,3d+3\) the search gives \(3d-1,3d-1,3d,3d\),
-respectively, in agreement with Theorem~\ref{thm:cutoff}. The full
-run checks \(1\le d\le50\) and caches \(321\,488\) states of \(C\),
-including infeasible calls. With \texttt{--fast} it checks
-\(1\le d\le10\) and caches \(3\,575\) states. The SHA-256 digest of
-the full run's standard output is
-\begin{center}
-\small\texttt{7b0bacb73f9c7a8be5af7ad402a5f3c3c5e573c7c31fbf7e850f01ebfb5c0189}
-\end{center}
-
-\subsection*{Negative controls}
-
-For \(1\le d\le4\) at \(n=3d+1\), the program runs a concrete pair
-and individual testing procedure on every support. It checks that
-the answer strings distinguish the supports within \(n-2\) tests.
-Reducing the budget by one fails, as does repeating a positive pair
-test in place of testing one member. The width bound at the same
-roots is strictly below \(n-1\). The comparison
-\(L(9,18)>1+L(8,18)\) also detects the loss of the second unit in
-the charge for a positive pair.
-
-Two further checks test the necessity of replacement credits in
-\eqref{eq:local}. At \(x=q\) the divergence vanishes. Dropping the
-credit for a fresh positive triple gives expected loss
-\[
- q\,3\delta+(1-q)3w_{\blk F},\qquad q=r^3.
-\]
-For a test of a free label and an unconstrained bare guard, replacing
-the positive pair by two bare guards gives expected loss
-\[
- q(w_{\blk F}-2c_0)+(1-q)w_{\blk F},\qquad q=r^2.
-\]
-In both cases \texttt{negative\_controls} verifies that this exceeds
-the upper bound
-\[
- 1+\frac{q\ell_+(q)+(1-q)\ell_+(1-q)}{\ell_+(2)}
- \quad\text{on }1-H(q).
-\]
-The modified credits therefore violate \eqref{eq:local} itself.
-These are tests of the uniform inequality in \(x\). The exact
-decision-tree computations concern the finite ranges specified
-above and do not use the external certificate streams of~\cite{Jung}.
+The arbitrary-size inductions, classification of legal moves,
+reduction of unbounded paths, entropy inequalities beyond their
+finite numerical checks, stopping arguments, transfer to the root,
+and the entire proof of Theorem~\ref{thm:width} (including the explicit
+integer comparison for \(2^{-12/5}+2^{-3/10}>1\) in
+Section~\ref{sec:width}) are analytic proofs in the text; neither
+companion script implements the chunk adversary or smoothed-potential
+bound of Theorem~\ref{thm:width}. There is no proof-assistant
+formalization.
 
 \section*{Author contributions and use of AI}
 Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
@@ -1390,6 +2723,11 @@ M.~C. Hu, F.~K. Hwang and J.~K. Wang,
 A boundary problem for group testing,
 \emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981),
 no.~2, 81--87. \doi{10.1137/0602011}.
+
+\bibitem{Hwang}
+F.~K. Hwang,
+A minimax procedure on group testing problems,
+\emph{Tamkang J. Math.} \textbf{2} (1971), 39--44.
 
 \bibitem{Jung}
 H.~C. Jung,
@@ -1417,3 +2755,4 @@ commit \href{https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dd
 
 \end{thebibliography}
 \end{document}
+

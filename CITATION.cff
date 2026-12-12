@@ -1,6 +1,6 @@
 cff-version: "1.2.0"
 message: "If you use this work, please cite the preprint."
-title: "A lower bound for adaptive group testing beyond the counting threshold"
+title: "Individual testing below 2.984575d in adaptive group testing"
 authors:
   - family-names: Wu
     given-names: Peiwei
@@ -9,7 +9,7 @@ authors:
     given-names: Qian
     email: "qianpeng@student.unimelb.edu.au"
     orcid: "https://orcid.org/0009-0009-2486-2485"
-version: "1.0.0"
+version: "2.0.0"
 date-released: "2026-12-12"
 license: MIT
 repository-code: "https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57"
@@ -21,7 +21,7 @@ keywords:
   - relative entropy
 preferred-citation:
   type: unpublished
-  title: "A lower bound for adaptive group testing beyond the counting threshold"
+  title: "Individual testing below 2.984575d in adaptive group testing"
   authors:
     - family-names: Wu
       given-names: Peiwei
@@ -32,6 +32,6 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0009-2486-2485"
   year: 2026
   date-released: "2026-12-12"
-  version: "1.0.0"
+  version: "2.0.0"
   license: MIT
   url: "https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57"

@@ -1,5 +1,5 @@
 {
-  "title": "A lower bound for adaptive group testing beyond the counting threshold",
+  "title": "Individual testing below 2.984575d in adaptive group testing",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -13,11 +13,11 @@
     }
   ],
   "publication_date": "2026-12-12",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "license": "MIT",
   "access_right": "open",
   "language": "eng",
-  "description": "<p>Let M(d,n) be the minimum worst-case number of noiseless adaptive group tests needed to identify exactly d defectives among n = d + g labels. For d ≥ 1 and 1 ≤ g ≤ 2d, we prove M(d,d+g) ≥ min{d+g−1, 2d + (43/100)g − 576 log<sub>2</sub>(24g) − 209}. For every fixed 1 &lt; c &lt; 157/57, individual testing is minimax throughout d &lt; n ≤ cd for all sufficiently large d. The bound uses exact counts on the prescribed cardinality layer, contraction of isolated positive pairs and weights for intersecting positive clauses.</p><p>For every d ≥ 1, the minimax depth is n−1 for d &lt; n ≤ 3d and is 3d−1, 3d and 3d at n = 3d+1, 3d+2 and 3d+3, respectively, in each of two classes. One allows interleaved splitting of disjoint positive pools of arbitrary sizes. The other allows overlapping tests with at most five labels in the union of unresolved positive clauses after syntactic reductions.</p>",
+  "description": "<p>Let M(d,n) be the minimum worst-case number of adaptive OR tests needed to identify exactly d defective labels among n. For every fixed 1 &lt; c &lt; c<sub>0</sub> = 2.984575189282555… and all sufficiently large d, we prove M(d,n) = n − 1 throughout d &lt; n ≤ cd. Here c<sub>0</sub> = 1 + (−log<sub>2</sub> p − 1)/(1 + log<sub>2</sub>(1 − p)), where p is the unique root of 8p<sup>3</sup> − 24p<sup>2</sup> + 25p − 4 = 0 in (0, 1/2). At n = 3d we obtain M(d,3d) ≥ 2.989366d − O(√(d log(2d))). The proof redistributes the defective count across positive components after contracting an isolated pair.</p><p>A second bound uses two changes of probability law at the exact mode. It gives individual optimality for d &lt; n ≤ 2.85d when d ≥ 480, up to 2.90d when d ≥ 920, and up to 2.95d when d ≥ 6,500. Throughout the full range d &lt; n ≤ 3d, we further prove that every adaptive protocol of width at most w requires at least n − O(n<sup>2/3</sup>w<sup>1/3</sup>) tests, ruling out linear savings from any sublinear-width procedure.</p><p>For a unit charge on a positive triple and arbitrary exterior laws, three adaptive probes and finite disclosure give sharp local ceilings of 2.9672750456129… for a projected spare and 2.984575189282555… for a freely chosen spare. The path and single-triple charges without a neighboring-triple premium attain their sharp ceiling of 2.9581661820… at p = 2<sup>−7/3</sup>.</p>",
   "keywords": [
     "adaptive group testing",
     "Hu–Hwang–Wang conjecture",
