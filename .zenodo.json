@@ -1,0 +1,36 @@
+{
+  "title": "A lower bound for adaptive group testing beyond the counting threshold",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "publication_date": "2026-12-12",
+  "version": "1.0.0",
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "description": "<p>Let M(d,n) be the minimum worst-case number of noiseless adaptive group tests needed to identify exactly d defectives among n = d + g labels. For d ≥ 1 and 1 ≤ g ≤ 2d, we prove M(d,d+g) ≥ min{d+g−1, 2d + (43/100)g − 576 log<sub>2</sub>(24g) − 209}. For every fixed 1 &lt; c &lt; 157/57, individual testing is minimax throughout d &lt; n ≤ cd for all sufficiently large d. The bound uses exact counts on the prescribed cardinality layer, contraction of isolated positive pairs and weights for intersecting positive clauses.</p><p>For every d ≥ 1, the minimax depth is n−1 for d &lt; n ≤ 3d and is 3d−1, 3d and 3d at n = 3d+1, 3d+2 and 3d+3, respectively, in each of two classes. One allows interleaved splitting of disjoint positive pools of arbitrary sizes. The other allows overlapping tests with at most five labels in the union of unresolved positive clauses after syntactic reductions.</p>",
+  "keywords": [
+    "adaptive group testing",
+    "Hu–Hwang–Wang conjecture",
+    "minimax decision trees",
+    "combinatorial search",
+    "relative entropy"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57",
+      "scheme": "url",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}
